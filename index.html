@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Öğretmen Asistanı</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Öğretmen Asistanı" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="512x512" href="" />
+  <style>
+    :root {
+      --bg-page: #F2F2F7;
+      --bg-card: #FFFFFF;
+      --bg-muted: #E5E5EA;
+      --bg-soft: #F8F9FA;
+      --text-main: #1C1C1E;
+      --text-sub: #6E6E73;
+      --text-light: #8E8E93;
+      --border: #E5E5EA;
+      --primary: #007AFF;
+      --primary-soft: #EBF5FF;
+      --done: #16A34A;
+      --done-soft: #DCFCE7;
+      --done-border: #86EFAC;
+      --late: #0284C7;
+      --late-soft: #E0F2FE;
+      --late-border: #7DD3FC;
+      --partial: #D97706;
+      --partial-soft: #FEF3C7;
+      --partial-border: #FCD34D;
+      --missed: #DC2626;
+      --missed-soft: #FEE2E2;
+      --missed-border: #FCA5A5;
+      --absent: #7C3AED;
+      --absent-soft: #EDE9FE;
+      --absent-border: #C4B5FD;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html { font-size: 90%; }
+
+    body.dark-theme {
+      --bg-page: #000000;
+      --bg-card: #1C1C1E;
+      --bg-muted: #2C2C2E;
+      --bg-soft: #242426;
+      --text-main: #F2F2F7;
+      --text-sub: #AEAEB2;
+      --text-light: #8E8E93;
+      --border: #38383A;
+      --primary: #0A84FF;
+      --primary-soft: rgba(10, 132, 255, 0.18);
+      --done-soft: rgba(22, 163, 74, 0.22);
+      --done-border: rgba(34, 197, 94, 0.45);
+      --late-soft: rgba(2, 132, 199, 0.22);
+      --late-border: rgba(56, 189, 248, 0.45);
+      --partial-soft: rgba(217, 119, 6, 0.22);
+      --partial-border: rgba(251, 191, 36, 0.45);
+      --missed-soft: rgba(220, 38, 38, 0.22);
+      --missed-border: rgba(248, 113, 113, 0.45);
+      --absent-soft: rgba(124, 58, 237, 0.22);
+      --absent-border: rgba(167, 139, 250, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    button, label.btn, select, input {
+      touch-action: manipulation;
+    }
+
+    button { cursor: pointer; }
+
+    body {
+      background-color: #E5E5EA;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overscroll-behavior-y: none;
+    }
+
+    body.dark-theme { background-color: #09090B; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 2rem rgba(0, 0, 0, 0.08);
+      padding-bottom: calc(5.25rem + var(--safe-bottom));
+      overflow-x: hidden;
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(242, 242, 247, 0.94);
+      backdrop-filter: blur(1rem);
+      -webkit-backdrop-filter: blur(1rem);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+      padding: calc(0.75rem + var(--safe-top)) 1rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.625rem;
+    }
+
+    body.dark-theme .top-header {
+      background: rgba(28, 28, 30, 0.94);
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .header-subtitle {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-sub);
+      margin-bottom: 0.125rem;
+    }
+
+    .header-title {
+      font-size: 1.375rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .app-emblem {
+      width: 2.375rem;
+      height: 2.375rem;
+      border-radius: 0.6875rem;
+      flex-shrink: 0;
+      box-shadow: 0 0.125rem 0.375rem rgba(30, 58, 138, 0.22);
+      overflow: hidden;
+    }
+
+    .main-area {
+      padding: 0.875rem 1rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8125rem;
+      flex: 1;
+      width: 100%;
+    }
+
+    body.compact-mode .main-area { padding: 0.625rem 0.75rem 1.25rem; gap: 0.5rem; }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 1.125rem;
+      padding: 0.875rem;
+      box-shadow: 0 0.125rem 0.625rem rgba(0, 0, 0, 0.035);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      width: 100%;
+    }
+
+    .card-flush {
+      background: var(--bg-card);
+      border-radius: 1.125rem;
+      box-shadow: 0 0.125rem 0.625rem rgba(0, 0, 0, 0.035);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+      width: 100%;
+    }
+
+    body.dark-theme .card, body.dark-theme .card-flush { border-color: rgba(255, 255, 255, 0.08); }
+    body.compact-mode .card { padding: 0.625rem 0.6875rem; border-radius: 0.875rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3125rem;
+      border: none;
+      border-radius: 0.75rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 0.625rem 0.8125rem;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      text-decoration: none;
+      user-select: none;
+      line-height: 1.2;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; pointer-events: none; }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); }
+    .btn-green { background: var(--done); color: #FFFFFF; }
+    .btn-green-soft { background: var(--done-soft); color: var(--done); border: 1px solid var(--done-border); }
+    .btn-amber-soft { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+    body.dark-theme .btn-amber-soft { background: rgba(217, 119, 6, 0.22); color: #FBBF24; border-color: rgba(251, 191, 36, 0.4); }
+    .btn-purple-soft { background: var(--absent-soft); color: var(--absent); border: 1px solid var(--absent-border); }
+    .btn-danger-soft { background: var(--missed-soft); color: var(--missed); }
+    .btn-gray { background: var(--bg-muted); color: var(--text-main); }
+    .btn-pill { border-radius: 999px; padding: 0.45rem 0.75rem; font-size: 0.75rem; }
+    .btn-icon { width: 2.125rem; height: 2.125rem; padding: 0; border-radius: 0.625rem; flex-shrink: 0; }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.375rem; margin-bottom: 0.75rem; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; margin-bottom: 0.75rem; }
+    .form-label { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-sub); }
+    .form-control {
+      width: 100%;
+      background: var(--bg-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.625rem 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-main);
+      outline: none;
+    }
+    .form-control:focus { background: var(--bg-card); border-color: var(--primary); }
+    textarea.form-control { resize: vertical; line-height: 1.45; }
+
+    .class-chip-grid { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.375rem; }
+    .class-pick-chip {
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 0.625rem;
+      padding: 0.375rem 0.625rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3125rem;
+    }
+    .class-pick-chip.selected { border-color: var(--primary); background: var(--primary); color: #FFFFFF; }
+
+    .pill-scroll { display: flex; align-items: center; gap: 0.4375rem; overflow-x: auto; padding-bottom: 0.125rem; scrollbar-width: none; width: 100%; }
+    .pill-scroll::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      padding: 0.4375rem 0.8125rem;
+      border-radius: 999px;
+      font-size: 0.78125rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      flex-shrink: 0;
+    }
+    .filter-pill.active { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+
+    .segmented-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.25rem; background: var(--bg-muted); padding: 0.25rem; border-radius: 0.875rem; }
+    .segmented-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.25rem; background: var(--bg-muted); padding: 0.1875rem; border-radius: 0.75rem; }
+    .seg-btn { border: none; background: transparent; border-radius: 0.625rem; padding: 0.5rem 0.25rem; font-size: 0.75rem; font-weight: 700; color: var(--text-sub); }
+    .seg-btn.active { background: var(--bg-card); color: var(--text-main); box-shadow: 0 0.0625rem 0.25rem rgba(0, 0, 0, 0.1); }
+
+    .week-chip {
+      min-width: 2.5rem; height: 2.25rem; padding: 0 0.625rem; border-radius: 0.6875rem;
+      border: 1.5px solid var(--border); background: var(--bg-card); color: var(--text-main);
+      font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 0.1875rem; flex-shrink: 0;
+    }
+    .week-chip.done-mark { border-color: var(--done-border); background: var(--done-soft); color: var(--done); }
+    .week-chip.current-mark { box-shadow: inset 0 0 0 1.5px var(--primary); }
+    .week-chip.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+
+    .outcome-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.625rem; }
+    .outcome-item { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.625rem 0.75rem; font-size: 0.8125rem; line-height: 1.48; display: flex; align-items: flex-start; gap: 0.5rem; }
+    .outcome-bullet { width: 1.25rem; height: 1.25rem; border-radius: 0.375rem; background: var(--primary-soft); color: var(--primary); font-size: 0.6875rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 0.0625rem; }
+
+    .badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.2rem 0.5625rem; border-radius: 0.5rem; font-size: 0.6875rem; font-weight: 700; }
+    .progress-track { width: 100%; height: 0.5rem; background: var(--bg-muted); border-radius: 999px; overflow: hidden; display: flex; margin: 0.625rem 0 0.5rem; }
+    .card-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+    .card-actions-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.375rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+
+    .stats-6-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.3125rem; margin-top: 0.625rem; }
+    .stat-mini-box { border-radius: 0.75rem; padding: 0.375rem 0.125rem; text-align: center; min-width: 0; }
+    .stat-mini-num { font-size: 0.9375rem; font-weight: 800; line-height: 1.1; }
+    .stat-mini-lbl { font-size: 0.5625rem; font-weight: 700; margin-top: 0.125rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .status-5-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.3125rem; margin-top: 0.625rem; }
+    body.compact-mode .status-5-grid { margin-top: 0.4375rem; gap: 0.25rem; }
+    .status-btn { border-radius: 0.75rem; padding: 0.5rem 0.125rem; border: 1.5px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; min-width: 0; }
+    body.compact-mode .status-btn { padding: 0.375rem 0.125rem; border-radius: 0.625rem; gap: 0.125rem; }
+    .status-btn span { font-size: 0.625rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+    .st-done-off { background: var(--done-soft); color: var(--done); border-color: var(--done-border); }
+    .st-done-on  { background: var(--done); color: #FFFFFF; border-color: var(--done); }
+    .st-late-off { background: var(--late-soft); color: var(--late); border-color: var(--late-border); }
+    .st-late-on  { background: var(--late); color: #FFFFFF; border-color: var(--late); }
+    .st-partial-off { background: var(--partial-soft); color: var(--partial); border-color: var(--partial-border); }
+    .st-partial-on  { background: var(--partial); color: #FFFFFF; border-color: var(--partial); }
+    .st-missed-off { background: var(--missed-soft); color: var(--missed); border-color: var(--missed-border); }
+    .st-missed-on  { background: var(--missed); color: #FFFFFF; border-color: var(--missed); }
+    .st-absent-off { background: var(--absent-soft); color: var(--absent); border-color: var(--absent-border); }
+    .st-absent-on  { background: var(--absent); color: #FFFFFF; border-color: var(--absent); }
+
+    .student-row { padding: 0.8125rem 0.875rem; display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; border-bottom: 1px solid var(--border); }
+    body.compact-mode .student-row { padding: 0.5625rem 0.6875rem; }
+    .student-row:last-child { border-bottom: none; }
+    .avatar-circle { width: 2.375rem; height: 2.375rem; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-size: 0.78125rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    body.compact-mode .avatar-circle { width: 2rem; height: 2rem; }
+
+    .color-6-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.375rem; }
+    .color-option { border: 1.5px solid var(--border); border-radius: 0.75rem; padding: 0.5rem 0.25rem; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; background: var(--bg-card); color: var(--text-main); }
+    .color-option.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .color-dot { width: 1.125rem; height: 1.125rem; border-radius: 50%; }
+
+    .ios-switch { position: relative; display: inline-block; width: 3rem; height: 1.75rem; flex-shrink: 0; }
+    .ios-switch input { opacity: 0; width: 0; height: 0; }
+    .ios-slider { position: absolute; cursor: pointer; inset: 0; background-color: var(--bg-muted); transition: 0.2s; border-radius: 999px; }
+    .ios-slider:before { position: absolute; content: ""; height: 1.375rem; width: 1.375rem; left: 0.1875rem; bottom: 0.1875rem; background-color: #FFFFFF; transition: 0.2s; border-radius: 50%; box-shadow: 0 0.0625rem 0.25rem rgba(0, 0, 0, 0.22); }
+    .ios-switch input:checked + .ios-slider { background-color: var(--done); }
+    .ios-switch input:checked + .ios-slider:before { transform: translateX(1.25rem); }
+
+    .font-range { -webkit-appearance: none; appearance: none; width: 100%; height: 0.375rem; background: var(--bg-muted); border-radius: 999px; outline: none; }
+    .font-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 1.375rem; height: 1.375rem; border-radius: 50%; background: var(--primary); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; z-index: 25;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(1.125rem); -webkit-backdrop-filter: blur(1.125rem);
+      border-top: 1px solid rgba(0, 0, 0, 0.08); display: grid; grid-template-columns: repeat(6, 1fr);
+      padding: 0.4375rem 0.125rem calc(0.4375rem + var(--safe-bottom));
+    }
+    body.dark-theme .bottom-nav { background: rgba(28, 28, 30, 0.95); border-top-color: rgba(255, 255, 255, 0.1); }
+    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1875rem; color: var(--text-light); font-size: 0.625rem; font-weight: 600; padding: 0.125rem 0; }
+    .nav-btn.active { color: var(--primary); }
+
+    .subtab-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3125rem; background: var(--bg-muted); padding: 0.25rem; border-radius: 0.875rem; }
+    .subtab-btn { border: none; background: transparent; border-radius: 0.625rem; padding: 0.5625rem 0.375rem; font-size: 0.78125rem; font-weight: 700; color: var(--text-sub); display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; }
+    .subtab-btn.active { background: var(--bg-card); color: var(--text-main); box-shadow: 0 0.0625rem 0.25rem rgba(0, 0, 0, 0.1); }
+    .subtab-badge { padding: 0.125rem 0.4375rem; border-radius: 999px; font-size: 0.6875rem; font-weight: 800; background: rgba(0, 0, 0, 0.08); }
+    .subtab-btn.active .subtab-badge { background: var(--primary-soft); color: var(--primary); }
+
+    .day-7-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.25rem; background: var(--bg-muted); padding: 0.25rem; border-radius: 0.875rem; }
+    .day-btn { border: none; background: transparent; border-radius: 0.625rem; padding: 0.4375rem 0.125rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.125rem; color: var(--text-sub); }
+    .day-btn.weekend { color: var(--absent); }
+    .day-btn.active { background: var(--bg-card); color: var(--primary); box-shadow: 0 0.0625rem 0.25rem rgba(0, 0, 0, 0.1); }
+    .day-btn.weekend.active { color: var(--absent); }
+    .day-dot-row { display: flex; gap: 0.1875rem; height: 0.3125rem; align-items: center; }
+    .lesson-card-school { border-left: 0.28125rem solid var(--primary); }
+    .lesson-card-private { border-left: 0.28125rem solid var(--absent); }
+
+    /* MODAL: KAPALIYKEN ASLA TIKLAMA ENGELLEMEZ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.48);
+      display: none;
+      pointer-events: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+      pointer-events: auto;
+    }
+    @media (min-width: 540px) {
+      .modal-backdrop { align-items: center; padding: 1rem; }
+      .modal-sheet { border-radius: 1.5rem !important; }
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      background: var(--bg-page);
+      border-radius: 1.5rem 1.5rem 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: var(--safe-bottom);
+      pointer-events: auto;
+    }
+    .modal-header { background: var(--bg-card); padding: 0.875rem 1rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-body { padding: 1rem; overflow-y: auto; flex: 1; }
+    .modal-footer { background: var(--bg-card); padding: 0.75rem 1rem; border-top: 1px solid var(--border); display: flex; gap: 0.5rem; }
+
+    .toast-area {
+      position: fixed;
+      top: calc(0.875rem + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      width: 92%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+    .toast-msg { background: #1C1C1E; color: #FFFFFF; padding: 0.625rem 1rem; border-radius: 999px; font-size: 0.78125rem; font-weight: 600; box-shadow: 0 0.375rem 1.25rem rgba(0, 0, 0, 0.2); text-align: center; }
+    .toast-msg.success { background: #15803D; }
+    .toast-msg.error { background: #B91C1C; }
+
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .flex-center { display: flex; align-items: center; gap: 0.375rem; }
+    .flex-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+    .min-w-0 { min-width: 0; }
+    .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .text-sm { font-size: 0.84375rem; }
+    .text-xs { font-size: 0.75rem; }
+    .text-xxs { font-size: 0.6875rem; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .text-sub { color: var(--text-sub); }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="flex-center min-w-0" style="gap:0.625rem;">
+        <div class="app-emblem" aria-hidden="true">
+          <svg width="100%" height="100%" viewBox="0 0 128 128">
+            <defs>
+              <linearGradient id="hdr-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1E3A8A"/>
+                <stop offset="100%" stop-color="#0284C7"/>
+              </linearGradient>
+            </defs>
+            <rect width="128" height="128" fill="url(#hdr-grad)"/>
+            <rect x="20" y="24" width="88" height="58" rx="10" fill="#0F766E" stroke="#FBBF24" stroke-width="4"/>
+            <text x="64" y="60" font-family="Georgia, serif" font-size="25" font-weight="bold" fill="#FFFFFF" text-anchor="middle">π ∑ √x</text>
+            <path d="M24 94 L64 86 L104 94 L104 106 L64 98 L24 106 Z" fill="#FFFFFF"/>
+            <line x1="64" y1="86" x2="64" y2="98" stroke="#1E3A8A" stroke-width="3"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div id="header-subtitle" class="header-subtitle">Öğretmen Asistanı</div>
+          <h1 id="header-title" class="header-title">Ders Programı</h1>
+        </div>
+      </div>
+      <div id="header-actions" class="flex-center"></div>
+    </header>
+
+    <main id="app-main" class="main-area"></main>
+
+    <!-- Alt Navigasyon: Program, Ödev, Sınıf, Kazanım, Rapor, Ayarlar -->
+    <nav class="bottom-nav" aria-label="Ana Menü">
+      <button type="button" class="nav-btn active" id="nav-schedule" data-action="tab" data-tab="schedule">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Program</span>
+      </button>
+
+      <button type="button" class="nav-btn" id="nav-assignments" data-action="tab" data-tab="assignments">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        <span>Ödev</span>
+      </button>
+
+      <button type="button" class="nav-btn" id="nav-classes" data-action="tab" data-tab="classes">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span>Sınıf</span>
+      </button>
+
+      <button type="button" class="nav-btn" id="nav-curriculum" data-action="tab" data-tab="curriculum">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+        <span>Kazanım</span>
+      </button>
+
+      <button type="button" class="nav-btn" id="nav-reports" data-action="tab" data-tab="reports">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span>Rapor</span>
+      </button>
+
+      <button type="button" class="nav-btn" id="nav-settings" data-action="tab" data-tab="settings">
+        <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span>Ayarlar</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast-area" class="toast-area"></div>
+  <div id="modal-backdrop" class="modal-backdrop" data-action="close-backdrop">
+    <div id="modal-sheet" class="modal-sheet"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. GÜVENLİ DEPOLAMA */
+      var STORAGE_KEY = "ogretmen_asistani_v1";
+      var LEGACY_KEYS = ["ogretmen_asistani_v10", "odev_takip_v6", "odev_takip_v5", "odev_takip_data", "odev_kazanim_takip_v9"];
+      var memStore = {};
+      var safeStorage = {
+        getItem: function (k) {
+          try { return window.localStorage.getItem(k); }
+          catch (e) { return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null; }
+        },
+        setItem: function (k, v) {
+          try { window.localStorage.setItem(k, v); }
+          catch (e) { memStore[k] = String(v); }
+        }
+      };
+
+      /* 2. SABİTLER */
+      var STATUS_LIST = [
+        { key: "done", label: "Yaptı", shortLabel: "Yaptı", color: "#16A34A", softBg: "var(--done-soft)", offClass: "st-done-off", onClass: "st-done-on", icon: '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' },
+        { key: "late", label: "Geç Yaptı", shortLabel: "Geç", color: "#0284C7", softBg: "var(--late-soft)", offClass: "st-late-off", onClass: "st-late-on", icon: '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>' },
+        { key: "partial", label: "Eksik", shortLabel: "Eksik", color: "#D97706", softBg: "var(--partial-soft)", offClass: "st-partial-off", onClass: "st-partial-on", icon: '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" d="M5 12h14"/></svg>' },
+        { key: "missed", label: "Yapmadı", shortLabel: "Yapmadı", color: "#DC2626", softBg: "var(--missed-soft)", offClass: "st-missed-off", onClass: "st-missed-on", icon: '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>' },
+        { key: "absent", label: "Gelmedi", shortLabel: "Gelmedi", color: "#7C3AED", softBg: "var(--absent-soft)", offClass: "st-absent-off", onClass: "st-absent-on", icon: '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path stroke-linecap="round" d="M5 20a7 7 0 0114 0"/></svg>' }
+      ];
+
+      var CLASS_COLORS = [
+        { key: "blue", label: "Mavi", hex: "#007AFF", soft: "#EBF5FF" },
+        { key: "indigo", label: "Lacivert", hex: "#4F46E5", soft: "#EEF2FF" },
+        { key: "green", label: "Yeşil", hex: "#16A34A", soft: "#DCFCE7" },
+        { key: "amber", label: "Turuncu", hex: "#D97706", soft: "#FEF3C7" },
+        { key: "rose", label: "Kırmızı", hex: "#E11D48", soft: "#FFE4E6" },
+        { key: "purple", label: "Mor", hex: "#7C3AED", soft: "#EDE9FE" }
+      ];
+
+      var WEEK_DAYS = [
+        { key: "mon", short: "Pzt", full: "Pazartesi", weekend: false },
+        { key: "tue", short: "Sal", full: "Salı", weekend: false },
+        { key: "wed", short: "Çar", full: "Çarşamba", weekend: false },
+        { key: "thu", short: "Per", full: "Perşembe", weekend: false },
+        { key: "fri", short: "Cum", full: "Cuma", weekend: false },
+        { key: "sat", short: "Cmt", full: "Cumartesi", weekend: true },
+        { key: "sun", short: "Paz", full: "Pazar", weekend: true }
+      ];
+
+      /* 3. MEB LİSE MATEMATİK 36 HAFTALIK MÜFREDAT (KOMPAKT FORMAT: [hafta, tarih, dönem, tema/ünite, kazanım]) */
+      var RAW_CURRICULUM = {
+        "9": [
+          [1,"07-11 Eyl","1. Dönem","1. Tema: Sayılar (Gerçek Sayılar)","MAT.9.1.1. Gerçek sayıların üslü ve köklü gösterimleri ile yapılan işlemlere dair muhakeme yapabilme."],
+          [2,"14-18 Eyl","1. Dönem","1. Tema: Sayılar (Gerçek Sayılar)","MAT.9.1.1. Üslü ve köklü ifadelerin özelliklerini gerçek yaşam problemlerinde kullanabilme."],
+          [3,"21-25 Eyl","1. Dönem","1. Tema: Sayılar (Sayı Aralıkları)","MAT.9.1.2. Gerçek sayı aralıklarının gösteriminde ve işlemlerde küme sembollerinden yararlanabilme."],
+          [4,"28 Eyl-02 Eki","1. Dönem","1. Tema: Sayılar (Sayı Kümeleri)","MAT.9.1.3. Doğal, Tam, Rasyonel, İrrasyonel ve Gerçek sayı kümelerinin özellikleri hakkında muhakeme yapabilme."],
+          [5,"05-09 Eki","1. Dönem","1. Tema: Sayılar (Cebirsel Özellikler)","MAT.9.1.3. Sayı kümelerinin cebirsel özellikleri ile işlem özelliklerini ilişkilendirebilme."],
+          [6,"12-16 Eki","1. Dönem","1. Tema: Sayılar (Önermeler)","MAT.9.1.4. Gerçek sayıların işlem özelliklerini önermelerle ifade edebilme ve doğruluk değerlerini inceleyebilme."],
+          [7,"19-23 Eki","1. Dönem","1. Tema: Sayılar (İspat Yöntemleri)","MAT.9.1.4. Doğrudan ispat ve aksine örnek verme yöntemlerini kullanarak temel cebirsel özellikleri doğrulayabilme."],
+          [8,"26-30 Eki","1. Dönem","2. Tema: Nicelikler ve Değişimler","MAT.9.2.1. Gerçek yaşam durumlarında doğrusal değişim gösteren nicelikleri belirleyebilme. (1. Yazılı Haftası)"],
+          [9,"02-06 Kas","1. Dönem","2. Tema: Doğrusal Fonksiyonlar","MAT.9.2.2. Doğrusal fonksiyonların nitel özelliklerini (tanım, görüntü kümesi, eğim, sıfırı) inceleyebilme."],
+          [10,"16-20 Kas","1. Dönem","2. Tema: Doğrusal Fonksiyon Grafikleri","MAT.9.2.2. Doğrusal fonksiyonların grafiğini çizebilme ve grafik üzerinden yorum yapabilme."],
+          [11,"23-27 Kas","1. Dönem","2. Tema: Doğrusal Modelleme","MAT.9.2.3. Doğrusal fonksiyonların nitel özelliklerinden yararlanarak gerçek yaşam problemlerini çözebilme."],
+          [12,"30 Kas-04 Ara","1. Dönem","2. Tema: Mutlak Değer Fonksiyonu","MAT.9.2.4. f(x) = |ax + b| + c biçimindeki mutlak değer fonksiyonlarının nitel özelliklerini ve grafiklerini inceleyebilme."],
+          [13,"07-11 Ara","1. Dönem","2. Tema: Denklem ve Eşitsizlikler","MAT.9.2.5. Birinci dereceden bir bilinmeyenli denklem ve eşitsizliklerin çözüm kümesini bulabilme."],
+          [14,"14-18 Ara","1. Dönem","2. Tema: Mutlak Değerli Denklemler","MAT.9.2.5. Mutlak değer içeren birinci dereceden denklem ve eşitsizlikleri çözebilme."],
+          [15,"21-25 Ara","1. Dönem","2. Tema: Denklem Sistemleri","MAT.9.2.6. İki bilinmeyenli doğrusal denklem ve eşitsizlik sistemlerinin çözüm kümelerini cebirsel ve grafiksel bulabilme."],
+          [16,"28 Ara-01 Oca","1. Dönem","3. Tema: Algoritma ve Bilişim","MAT.9.3.1. Algoritma temelli problemlerde mantıksal bağlaçları (ve, veya, ya da, ise, ancak ve ancak) kullanabilme. (2. Yazılı Haftası)"],
+          [17,"04-08 Oca","1. Dönem","3. Tema: Akış Şemaları","MAT.9.3.2. Verilen bir problemin çözümü için akış şeması oluşturabilme ve algoritmik adımları takip edebilme."],
+          [18,"11-15 Oca","1. Dönem","3. Tema: Sözde Kod ve Değerlendirme","MAT.9.3.2. Doğal dil ve sözde kod ile verilen algoritmaları karşılaştırabilme ve 1. dönem değerlendirme."],
+          [19,"01-05 Şub","2. Dönem","4. Tema: Geometrik Şekiller (Üçgenler)","MAT.9.4.1. Üçgende açı ve kenar bağıntılarını (üçgen eşitsizliği) oluşturabilme ve uygulayabilme."],
+          [20,"08-12 Şub","2. Dönem","4. Tema: Üçgende Açılar","MAT.9.4.1. Üçgenin iç ve dış açıları ile ilgili temel teoremleri kullanarak geometrik problemleri çözebilme."],
+          [21,"15-19 Şub","2. Dönem","4. Tema: Geometrik Çizimler","MAT.9.4.2. Pergel ve çizgeç kullanarak temel geometrik çizimleri yapabilme ve üçgenin yardımcı elemanlarını inceleyebilme."],
+          [22,"22-26 Şub","2. Dönem","5. Tema: Eşlik ve Benzerlik","MAT.9.5.1. Geometrik dönüşümler (öteleme, yansıma, dönme) altında şekillerin özelliklerini inceleyebilme."],
+          [23,"01-05 Mar","2. Dönem","5. Tema: Üçgenlerde Eşlik","MAT.9.5.2. İki üçgenin eş olması için gerekli ve yeterli koşulları (K.A.K, A.K.A, K.K.K) belirleyebilme."],
+          [24,"08-12 Mar","2. Dönem","5. Tema: Üçgenlerde Benzerlik","MAT.9.5.3. İki üçgenin benzer olması için gerekli koşulları ve Thales teoremini uygulayabilme."],
+          [25,"15-19 Mar","2. Dönem","5. Tema: Benzerlik Uygulamaları","MAT.9.5.4. Eşlik ve benzerlik teoremlerini gerçek yaşam ve ölçme problemlerinde kullanabilme. (2. Dönem 1. Yazılı)"],
+          [26,"29 Mar-02 Nis","2. Dönem","6. Tema: İstatistiksel Araştırma Süreci","MAT.9.6.1. Tek nicel değişkenli veri dağılımlarına dair istatistiksel araştırma sorusu oluşturabilme ve veri toplayabilme."],
+          [27,"05-09 Nis","2. Dönem","6. Tema: Veri Analizi ve Grafikler","MAT.9.6.2. Nicel verileri uygun grafik türleriyle (histogram, kutu grafiği, nokta grafiği) gösterebilme."],
+          [28,"12-16 Nis","2. Dönem","6. Tema: Merkezi Eğilim ve Yayılım","MAT.9.6.2. Aritmetik ortalama, ortanca (medyan), tepe değer (mod), açıklık ve standart sapmayı yorumlayabilme."],
+          [29,"19-23 Nis","2. Dönem","6. Tema: İstatistiksel Yorumlama","MAT.9.6.3. Başkaları tarafından oluşturulan istatistiksel grafik ve sonuçları eleştirel bakış açısıyla değerlendirebilme."],
+          [30,"26-30 Nis","2. Dönem","7. Tema: Veriden Olasılığa","MAT.9.7.1. Bir olayın gerçekleşme olasılığını deneysel ve teorik yaklaşımlarla ilişkilendirebilme."],
+          [31,"03-07 May","2. Dönem","7. Tema: Deneysel Olasılık","MAT.9.7.1. Deney sayısı arttıkça deneysel olasılığın teorik olasılığa yakınsadığını simülasyonlarla gözlemleyebilme."],
+          [32,"10-14 May","2. Dönem","7. Tema: Olasılık Yaklaşımları","MAT.9.7.2. Öznel, deneysel ve teorik olasılık yaklaşımlarını gerçek yaşam durumlarında karşılaştırabilme."],
+          [33,"17-21 May","2. Dönem","7. Tema: Olasılık Problemleri","MAT.9.7.2. Basit olayların olasılıklarını hesaplayarak karar verme süreçlerinde kullanabilme."],
+          [34,"24-28 May","2. Dönem","Genel Tekrar ve Uygulama","Sayılar, Doğrusal Fonksiyonlar ve Denklem Sistemleri konularının pekiştirilmesi. (2. Dönem 2. Yazılı)"],
+          [35,"31 May-04 Haz","2. Dönem","Genel Tekrar ve Proje Sunumları","Üçgenlerde Eşlik-Benzerlik ve İstatistik-Olasılık uygulamaları."],
+          [36,"07-11 Haz","2. Dönem","Yıl Sonu Değerlendirme","9. Sınıf Matematik öğretim programının genel değerlendirilmesi."]
+        ],
+        "10": [
+          [1,"07-11 Eyl","1. Dönem","1. Ünite: Sayma ve Olasılık","10.1.1.1. Olayların gerçekleşme sayısını toplama ve çarpma yöntemlerini kullanarak hesaplar."],
+          [2,"14-18 Eyl","1. Dönem","1. Ünite: Permütasyon","10.1.1.2. n çeşit nesne ile oluşturulabilecek r li dizilişlerin (permütasyonların) sayısını hesaplar."],
+          [3,"21-25 Eyl","1. Dönem","1. Ünite: Tekrarlı Permütasyon","10.1.1.3. Sınırlı sayıda tekrarlayan nesnelerin dizilişlerini (tekrarlı permütasyon) açıklayarak problemler çözer."],
+          [4,"28 Eyl-02 Eki","1. Dönem","1. Ünite: Kombinasyon","10.1.1.4. n elemanlı bir kümenin r tane elemanının kaç farklı şekilde seçilebileceğini (kombinasyon) hesaplar."],
+          [5,"05-09 Eki","1. Dönem","1. Ünite: Pascal Üçgeni ve Binom","10.1.1.5. Pascal üçgenini açıklar ve Binom açılımını yapar."],
+          [6,"12-16 Eki","1. Dönem","1. Ünite: Basit Olayların Olasılıkları","10.1.2.1. Örnek uzay, deney, çıktı, bir olayın tümleyeni, kesin olay, imkansız olay ve ayrık olay kavramlarını açıklar."],
+          [7,"19-23 Eki","1. Dönem","1. Ünite: Olasılık Hesaplamaları","10.1.2.2. Olasılık kavramı ile ilgili uygulamalar yapar."],
+          [8,"26-30 Eki","1. Dönem","2. Ünite: Fonksiyonlar","10.2.1.1. Fonksiyonlarla ilgili problemler çözer (Tanım, değer ve görüntü kümesi). (1. Yazılı Haftası)"],
+          [9,"02-06 Kas","1. Dönem","2. Ünite: Fonksiyon Türleri","10.2.1.1. Bire bir, örten, içine, eşit, birim, sabit, doğrusal, tek ve çift fonksiyonları inceler."],
+          [10,"16-20 Kas","1. Dönem","2. Ünite: Fonksiyon Grafikleri","10.2.1.2. Fonksiyonların grafiklerini çizer ve grafikleri yorumlar (Düşey doğru testi)."],
+          [11,"23-27 Kas","1. Dönem","2. Ünite: Parçalı Fonksiyonlar","10.2.1.2. Parçalı tanımlı fonksiyonların grafiklerini çizer ve uygulamalar yapar."],
+          [12,"30 Kas-04 Ara","1. Dönem","2. Ünite: Bileşke Fonksiyon","10.2.2.1-2. Bire bir ve örten fonksiyonlar ile ilgili uygulamalar yapar; fonksiyonlarda bileşke işlemini açıklar."],
+          [13,"07-11 Ara","1. Dönem","2. Ünite: Ters Fonksiyon","10.2.2.3. Verilen bir fonksiyonun tersini bulur ve grafik özelliklerini inceler."],
+          [14,"14-18 Ara","1. Dönem","3. Ünite: Polinomlar","10.3.1.1. Bir değişkenli polinom kavramını açıklar ve polinomlarda toplama, çıkarma, çarpma işlemlerini yapar."],
+          [15,"21-25 Ara","1. Dönem","3. Ünite: Polinomlarda Bölme","10.3.1.2. Bir polinomu (x - a) ve (ax + b) şeklindeki birinci dereceden polinomlara böler ve kalanı bulur."],
+          [16,"28 Ara-01 Oca","1. Dönem","3. Ünite: Çarpanlara Ayırma","10.3.2.1. Bir polinomu çarpanlarına ayırır (Ortak çarpan, gruplandırma, özdeşlikler). (2. Yazılı Haftası)"],
+          [17,"04-08 Oca","1. Dönem","3. Ünite: Rasyonel İfadeler","10.3.2.2. Rasyonel ifadelerin sadeleştirilmesi ile ilgili işlemler yapar."],
+          [18,"11-15 Oca","1. Dönem","3. Ünite: Polinom Uygulamaları","Polinomlar ve çarpanlara ayırma ünitesi genel tekrar ve 1. dönem değerlendirme."],
+          [19,"01-05 Şub","2. Dönem","4. Ünite: İkinci Dereceden Denklemler","10.4.1.1. İkinci dereceden bir bilinmeyenli denklem kavramını açıklar ve çarpanlara ayırma yöntemiyle çözer."],
+          [20,"08-12 Şub","2. Dönem","4. Ünite: Diskriminant Yöntemi","10.4.1.2. İkinci dereceden bir bilinmeyenli denklemleri diskriminant yardımıyla çözer ve kök varlığını inceler."],
+          [21,"15-19 Şub","2. Dönem","4. Ünite: Karmaşık Sayılar","10.4.1.3. Bir karmaşık sayının a + ib (a, b gerçel sayı) biçiminde ifade edildiğini açıklar."],
+          [22,"22-26 Şub","2. Dönem","4. Ünite: Kök-Katsayı İlişkileri","10.4.1.4. İkinci dereceden bir bilinmeyenli denklemin kökleri ile katsayıları arasındaki ilişkileri kullanır."],
+          [23,"01-05 Mar","2. Dönem","5. Ünite: Çokgenler","10.5.1.1. Çokgen kavramını açıklayarak işlemler yapar (İç ve dış açılar toplamı, köşegen sayısı)."],
+          [24,"08-12 Mar","2. Dönem","5. Ünite: Dörtgenler","10.5.2.1. Dörtgenin temel elemanlarını ve özelliklerini açıklayarak problemler çözer."],
+          [25,"15-19 Mar","2. Dönem","5. Ünite: Yamuk ve Paralelkenar","10.5.3.1. Yamuk ve paralelkenarın açı, kenar, köşegen ve alan özelliklerini açıklayarak problemler çözer. (2. Dönem 1. Yazılı)"],
+          [26,"29 Mar-02 Nis","2. Dönem","5. Ünite: Eşkenar Dörtgen ve Dikdörtgen","10.5.3.1. Eşkenar dörtgen ve dikdörtgenin açı, kenar, köşegen ve alan özelliklerini uygulayarak problemler çözer."],
+          [27,"05-09 Nis","2. Dönem","5. Ünite: Kare ve Deltoid","10.5.3.1. Kare ve deltoidin açı, kenar, köşegen ve alan özelliklerini kullanarak problemler çözer."],
+          [28,"12-16 Nis","2. Dönem","5. Ünite: Özel Dörtgenler Uygulaması","10.5.3.1. Dörtgenlerde alan ve uzunluk ilişkilerini içeren karma problemler çözer."],
+          [29,"19-23 Nis","2. Dönem","6. Ünite: Uzay Geometri (Dik Prizmalar)","10.6.1.1. Dik prizmaların ve dik piramitlerin uzunluk, alan ve hacim bağıntılarını oluşturur."],
+          [30,"26-30 Nis","2. Dönem","6. Ünite: Dik Prizma Problemleri","10.6.1.1. Küp, kare prizma ve dikdörtgenler prizmasının alan ve hacim problemlerini çözer."],
+          [31,"03-07 May","2. Dönem","6. Ünite: Dik Piramitler","10.6.1.1. Düzgün dörtyüzlü, kare piramit ve üçgen piramidin yüzey alanı ve hacim bağıntılarını uygular."],
+          [32,"10-14 May","2. Dönem","6. Ünite: Uzay Geometri Uygulamaları","10.6.1.1. Katı cisimlerin açınımları ve kesitleri ile ilgili problemler çözer."],
+          [33,"17-21 May","2. Dönem","Genel Tekrar (Fonksiyonlar & Polinomlar)","Fonksiyonlar ve Polinomlar konularında kazanım pekiştirme."],
+          [34,"24-28 May","2. Dönem","Genel Tekrar (2. Derece Denklemler)","İkinci Dereceden Denklemler ve Karmaşık Sayılar tekrar çalışmaları. (2. Dönem 2. Yazılı)"],
+          [35,"31 May-04 Haz","2. Dönem","Genel Tekrar (Dörtgenler & Katı Cisimler)","Özel dörtgenler ve uzay geometri karma soru çözümü."],
+          [36,"07-11 Haz","2. Dönem","Yıl Sonu Değerlendirme","10. Sınıf Matematik öğretim programının genel değerlendirilmesi."]
+        ],
+        "11": [
+          [1,"07-11 Eyl","1. Dönem","1. Ünite: Trigonometri (Yönlü Açılar)","11.1.1.1-2. Yönlü açıyı açıklar; derece ve radyan ölçü birimlerini birbiri ile ilişkilendirir."],
+          [2,"14-18 Eyl","1. Dönem","1. Ünite: Esas Ölçü ve Birim Çember","11.1.1.2. Bir açının esas ölçüsünü hesaplar ve birim çember üzerinde gösterir."],
+          [3,"21-25 Eyl","1. Dönem","1. Ünite: Trigonometrik Fonksiyonlar","11.1.2.1. Trigonometrik fonksiyonları birim çember yardımıyla açıklar (sin, cos, tan, cot, sec, csc)."],
+          [4,"28 Eyl-02 Eki","1. Dönem","1. Ünite: Trigonometrik Özdeşlikler","11.1.2.1. Temel trigonometrik özdeşlikleri kullanarak sadeleştirme ve ispat işlemleri yapar."],
+          [5,"05-09 Eki","1. Dönem","1. Ünite: İndirgeme Bağıntıları","11.1.2.1. Geniş açıların trigonometrik değerlerini dar açılara indirgeyerek hesaplar."],
+          [6,"12-16 Eki","1. Dönem","1. Ünite: Kosinüs ve Sinüs Teoremleri","11.1.2.2-3. Kosinüs ve Sinüs teoremleriyle ilgili problemler çözer."],
+          [7,"19-23 Eki","1. Dönem","1. Ünite: Trigonometrik Fonksiyon Grafikleri","11.1.2.4. Trigonometrik fonksiyonların grafiklerini çizer ve periyotlarını bulur."],
+          [8,"26-30 Eki","1. Dönem","1. Ünite: Ters Trigonometrik Fonksiyonlar","11.1.2.5. Sinüs, kosinüs, tanjant fonksiyonlarının ters fonksiyonlarını açıklar (arcsin, arccos, arctan). (1. Yazılı)"],
+          [9,"02-06 Kas","1. Dönem","2. Ünite: Analitik Geometri (İki Nokta Uzaklığı)","11.2.1.1. Analitik düzlemde iki nokta arasındaki uzaklığı veren bağıntıyı elde ederek problemler çözer."],
+          [10,"16-20 Kas","1. Dönem","2. Ünite: Doğru Parçasını Bölme","11.2.1.2. Bir doğru parçasını belli bir oranda (içten veya dıştan) bölen noktanın koordinatlarını hesaplar."],
+          [11,"23-27 Kas","1. Dönem","2. Ünite: Doğrunun Eğimi ve Denklemi","11.2.1.3. Analitik düzlemde doğruları inceleyerek işlemler yapar (Eğim açısı, eğim ve doğru denklemleri)."],
+          [12,"30 Kas-04 Ara","1. Dönem","2. Ünite: Doğruların Birbirine Göre Durumları","11.2.1.3. Paralel ve dik doğruların eğimleri arasındaki ilişkileri belirler ve kesişim noktalarını bulur."],
+          [13,"07-11 Ara","1. Dönem","2. Ünite: Noktanın Doğruya Uzaklığı","11.2.1.4. Bir noktanın bir doğruya uzaklığını ve paralel iki doğru arasındaki uzaklığı hesaplar."],
+          [14,"14-18 Ara","1. Dönem","3. Ünite: Fonksiyonlarda Uygulamalar","11.3.1.1. Fonksiyonlarla ilgili problemler çözer (Grafik üzerinden tanım-görüntü kümesi, sıfırları, işaret incelemesi)."],
+          [15,"21-25 Ara","1. Dönem","3. Ünite: Artan-Azalan Fonksiyonlar","11.3.1.1. Fonksiyonların artan, azalan olduğu aralıkları, maksimum/minimum noktalarını ve ortalama değişim hızını hesaplar."],
+          [16,"28 Ara-01 Oca","1. Dönem","3. Ünite: İkinci Dereceden Fonksiyonlar (Parabol)","11.3.2.1. İkinci dereceden bir değişkenli fonksiyonların grafiklerini çizer ve yorumlar (Tepe noktası, simetri ekseni). (2. Yazılı)"],
+          [17,"04-08 Oca","1. Dönem","3. Ünite: Parabol ve Doğru Durumları","11.3.2.2. İkinci dereceden fonksiyonlarla modellenebilen problemleri çözer (En büyük ve en küçük değer problemleri)."],
+          [18,"11-15 Oca","1. Dönem","3. Ünite: Fonksiyonların Dönüşümleri","11.3.3.1. Bir fonksiyonun grafiğinden yararlanarak öteleme, simetri ve ölçekleme dönüşümlerinin grafiklerini çizer."],
+          [19,"01-05 Şub","2. Dönem","4. Ünite: İkinci Dereceden Denklem Sistemleri","11.4.1.1. İkinci dereceden iki bilinmeyenli denklem sistemlerinin çözüm kümesini bulur."],
+          [20,"08-12 Şub","2. Dönem","4. Ünite: İkinci Dereceden Eşitsizlikler","11.4.2.1. İkinci dereceden bir bilinmeyenli eşitsizliklerin çözüm kümesini işaret tablosu ile bulur."],
+          [21,"15-19 Şub","2. Dönem","4. Ünite: Eşitsizlik Sistemleri","11.4.2.2. İkinci dereceden bir bilinmeyenli eşitsizlik sistemlerinin çözüm kümesini bulur."],
+          [22,"22-26 Şub","2. Dönem","5. Ünite: Çember ve Daire (Temel Elemanlar)","11.5.1.1-2. Çemberde teğet, kiriş, çap, yay ve kesen kavramlarını açıklar; kiriş özellikleriyle problemler çözer."],
+          [23,"01-05 Mar","2. Dönem","5. Ünite: Çemberde Açılar","11.5.2.1. Bir çemberde merkez, çevre, iç, dış ve teğet-kiriş açıların özelliklerini kullanarak problemler çözer."],
+          [24,"08-12 Mar","2. Dönem","5. Ünite: Çemberde Teğet","11.5.3.1. Çemberin dışındaki bir noktadan çizilen teğet parçalarının uzunluklarını ve teğet çemberleri inceler."],
+          [25,"15-19 Mar","2. Dönem","5. Ünite: Dairenin Çevresi ve Alanı","11.5.4.1. Dairenin çevre ve alan bağıntılarını oluşturur (Daire dilimi ve kesmesinin alanı). (2. Dönem 1. Yazılı)"],
+          [26,"29 Mar-02 Nis","2. Dönem","5. Ünite: Daire Alanı Uygulamaları","11.5.4.1. Çember ve daire ile ilgili karma alan ve uzunluk problemlerini çözer."],
+          [27,"05-09 Nis","2. Dönem","6. Ünite: Uzay Geometri (Silindir)","11.6.1.1. Küre, dik dairesel silindir ve dik dairesel koninin alan ve hacim bağıntılarını oluşturarak işlemler yapar."],
+          [28,"12-16 Nis","2. Dönem","6. Ünite: Uzay Geometri (Koni ve Küre)","11.6.1.1. Dik dairesel koni ve kürenin yüzey alanı ve hacmi ile ilgili gerçek yaşam problemlerini çözer."],
+          [29,"19-23 Nis","2. Dönem","6. Ünite: Katı Cisimlerde Dönme","11.6.1.1. Düzlemsel şekillerin bir eksen etrafında döndürülmesiyle oluşan cisimlerin hacimlerini hesaplar."],
+          [30,"26-30 Nis","2. Dönem","7. Ünite: Koşullu Olasılık","11.7.1.1. Koşullu olasılığı açıklayarak problemler çözer."],
+          [31,"03-07 May","2. Dönem","7. Ünite: Bağımlı ve Bağımsız Olaylar","11.7.1.2. Bağımlı ve bağımsız olayları açıklayarak gerçekleşme olasılıklarını hesaplar."],
+          [32,"10-14 May","2. Dönem","7. Ünite: Bileşik Olaylar","11.7.1.3. Bileşik olayların olasılıklarını ağaç şeması yardımıyla hesaplar."],
+          [33,"17-21 May","2. Dönem","7. Ünite: Deneysel ve Teorik Olasılık","11.7.2.1. Deneysel olasılık ile teorik olasılığı ilişkilendirir."],
+          [34,"24-28 May","2. Dönem","Genel Tekrar (Trigonometri & Analitik)","Trigonometri ve Doğrunun Analitik İncelenmesi pekiştirme çalışmaları. (2. Dönem 2. Yazılı)"],
+          [35,"31 May-04 Haz","2. Dönem","Genel Tekrar (Parabol, Eşitsizlik & Çember)","Parabol, İkinci Dereceden Eşitsizlikler ve Çember-Daire soru çözümleri."],
+          [36,"07-11 Haz","2. Dönem","Yıl Sonu Değerlendirme","11. Sınıf Matematik öğretim programının genel değerlendirilmesi."]
+        ],
+        "12": [
+          [1,"07-11 Eyl","1. Dönem","1. Ünite: Üstel Fonksiyonlar","12.1.1.1-2. Üstel fonksiyonu açıklar, bire bir ve örtenliğini gösterir; grafiğini çizer."],
+          [2,"14-18 Eyl","1. Dönem","1. Ünite: Logaritma Fonksiyonu","12.1.2.1. Logaritma fonksiyonunu üstel fonksiyonun tersi olarak tanımlayarak özelliklerini inceler."],
+          [3,"21-25 Eyl","1. Dönem","1. Ünite: Doğal Logaritma ve Özellikleri","12.1.2.2-3. 10 ve e tabanında logaritma fonksiyonlarını tanımlar ve özelliklerini kullanarak işlemler yapar."],
+          [4,"28 Eyl-02 Eki","1. Dönem","1. Ünite: Üstel ve Logaritmik Denklemler","12.1.3.1. Üstel, logaritmik denklemlerin ve eşitsizliklerin çözüm kümelerini bulur."],
+          [5,"05-09 Eki","1. Dönem","1. Ünite: Logaritma Modelleme Problemleri","12.1.3.2. Üstel ve logaritmik fonksiyonları gerçek hayat durumlarını modellemede kullanır (pH, deprem şiddeti, nüfus)."],
+          [6,"12-16 Eki","1. Dönem","2. Ünite: Diziler (Gerçek Sayı Dizileri)","12.2.1.1. Dizi kavramını fonksiyon kavramıyla ilişkilendirerek açıklar ve genel terimini bulur."],
+          [7,"19-23 Eki","1. Dönem","2. Ünite: Aritmetik Diziler","12.2.1.2. Aritmetik dizinin genel terimini ve ilk n terim toplamını hesaplar."],
+          [8,"26-30 Eki","1. Dönem","2. Ünite: Geometrik Diziler","12.2.1.2-3. Geometrik dizinin genel terimini ve ilk n terim toplamını hesaplar; problemler çözer. (1. Yazılı)"],
+          [9,"02-06 Kas","1. Dönem","3. Ünite: Trigonometri (Toplam-Fark Formülleri)","12.3.1.1. İki açının ölçüleri toplamının ve farkının trigonometrik değerlerine ait formülleri oluşturur."],
+          [10,"16-20 Kas","1. Dönem","3. Ünite: İki Kat Açı Formülleri","12.3.1.2. İki kat açı formüllerini oluşturarak işlemler yapar (sin2x, cos2x, tan2x)."],
+          [11,"23-27 Kas","1. Dönem","3. Ünite: Trigonometrik Denklemler","12.3.2.1. Trigonometrik denklemlerin çözüm kümelerini bulur (sinx = a, cosx = a, tanx = a)."],
+          [12,"30 Kas-04 Ara","1. Dönem","3. Ünite: Lineer Trigonometrik Denklemler","12.3.2.1. a·sinx + b·cosx = c biçimindeki trigonometrik denklemlerin çözüm kümelerini bulur."],
+          [13,"07-11 Ara","1. Dönem","4. Ünite: Dönüşümler (Öteleme ve Dönme)","12.4.1.1. Analitik düzlemde öteleme ve dönme dönüşümleri altındaki görüntünün koordinatlarını bulur."],
+          [14,"14-18 Ara","1. Dönem","4. Ünite: Simetri Dönüşümleri","12.4.1.2. Eksenlere, orijine, y = x doğrusuna ve bir noktaya göre simetriğini bulur."],
+          [15,"21-25 Ara","1. Dönem","4. Ünite: Dönüşümlerin Bileşkesi","12.4.1.3. Temel dönüşümler ve bileşkeleriyle ilgili problemler çözer."],
+          [16,"28 Ara-01 Oca","1. Dönem","5. Ünite: Türev (Limit ve Süreklilik)","12.5.1.1. Limit kavramını tablo ve grafikle açıklar. (1. Dönem 2. Yazılı Haftası)"],
+          [17,"04-08 Oca","1. Dönem","5. Ünite: Limit Özellikleri ve Belirsizlik","12.5.1.2. Limit ile ilgili özellikleri belirterek uygulamalar yapar (0/0 belirsizliği)."],
+          [18,"11-15 Oca","1. Dönem","5. Ünite: Süreklilik","12.5.1.3. Bir fonksiyonun bir noktadaki sürekliliğini açıklar ve parçalı fonksiyonların sürekliliğini inceler."],
+          [19,"01-05 Şub","2. Dönem","5. Ünite: Anlık Değişim Oranı ve Türev","12.5.2.1. Türev kavramını açıklayarak işlemler yapar (Anlık değişim oranı, sağdan ve soldan türev)."],
+          [20,"08-12 Şub","2. Dönem","5. Ünite: Türev Alma Kuralları","12.5.2.2. Toplam, fark, çarpım ve bölümün türevine ait kurallar yardımıyla işlemler yapar."],
+          [21,"15-19 Şub","2. Dönem","5. Ünite: Bileşke Fonksiyonun Türevi (Zincir Kuralı)","12.5.2.3. İki fonksiyonun bileşkesinin türevine ait kuralı (zincir kuralı) oluşturarak türev hesabı yapar."],
+          [22,"22-26 Şub","2. Dönem","5. Ünite: Türevin Geometrik Yorumu","12.5.2.4. İkinci mertebeden türev kavramını açıklar ve eğrinin bir noktasındaki teğet ve normal denklemlerini bulur."],
+          [23,"01-05 Mar","2. Dönem","5. Ünite: Artan-Azalan Fonksiyonlar ve Ekstremum","12.5.3.1. Artan/azalan aralıkları ve yerel ekstremum noktalarını türev yardımıyla bulur."],
+          [24,"08-12 Mar","2. Dönem","5. Ünite: Maksimum-Minimum Problemleri","12.5.3.2-3. Türevi yardımıyla grafik çizer; maksimum ve minimum problemlerini türev yardımıyla çözer."],
+          [25,"15-19 Mar","2. Dönem","6. Ünite: İntegral (Belirsiz İntegral)","12.6.1.1. Bir fonksiyonun belirsiz integralini açıklayarak integral alma kurallarını oluşturur. (2. Dönem 1. Yazılı)"],
+          [26,"29 Mar-02 Nis","2. Dönem","6. Ünite: Değişken Değiştirme Yöntemi","12.6.1.2. Değişken değiştirme yoluyla integral alma işlemleri yapar."],
+          [27,"05-09 Nis","2. Dönem","6. Ünite: Belirli İntegral ve Riemann Toplamı","12.6.2.1. Bir fonksiyonun grafiği ile x ekseni arasında kalan bölgenin alanını Riemann toplamı ile yaklaşık hesaplar."],
+          [28,"12-16 Nis","2. Dönem","6. Ünite: Analizin Temel Teoremi","12.6.2.2. Belirli ve belirsiz integraller arasındaki ilişkiyi açıklayarak işlemler yapar."],
+          [29,"19-23 Nis","2. Dönem","6. Ünite: Belirli İntegral Özellikleri","12.6.2.3. Belirli integralin özelliklerini kullanarak işlemler yapar (Parçalı ve mutlak değerli fonksiyonlar)."],
+          [30,"26-30 Nis","2. Dönem","6. Ünite: İntegral ile Alan Hesabı","12.6.3.1. Belirli integral ile alan hesabı yapar (Eğri ile eksenler ve iki eğri arasında kalan alanlar)."],
+          [31,"03-07 May","2. Dönem","7. Ünite: Analitik Geometri (Çemberin Analitiği)","12.7.1.1. Merkezi ve yarıçapı verilen çemberin standart ve genel denklemini oluşturur."],
+          [32,"10-14 May","2. Dönem","7. Ünite: Çember ve Doğrunun Durumları","12.7.1.2. Çember ile doğrunun birbirine göre durumlarını belirleyerek teğet denklemi işlemlerini yapar."],
+          [33,"17-21 May","2. Dönem","Genel Tekrar (Logaritma & Diziler)","Logaritma ve Diziler konularında AYT tarzı pekiştirme çalışmaları."],
+          [34,"24-28 May","2. Dönem","Genel Tekrar (Trigonometri & Dönüşümler)","Trigonometri ve Analitik Düzlemde Dönüşümler tekrar çalışmaları. (2. Dönem 2. Yazılı)"],
+          [35,"31 May-04 Haz","2. Dönem","Genel Tekrar (Limit, Türev & İntegral)","Limit, Türev ve İntegral karma soru çözümleri."],
+          [36,"07-11 Haz","2. Dönem","Yıl Sonu Değerlendirme","12. Sınıf Matematik öğretim programının genel değerlendirilmesi."]
+        ]
+      };
+
+      /* 4. UYGULAMA DURUMU */
+      var DEFAULT_SETTINGS = {
+        fontScale: 90,
+        compactMode: false,
+        darkMode: false,
+        hapticFeedback: true,
+        defaultNotifyTime: "07:30",
+        defaultDueOffsetDays: 1,
+        autoDownloadICS: true,
+        studentSortMode: "number",
+        teacherSignature: "Matematik Öğretmeni",
+        reportOnlyIncomplete: false,
+        schoolStartDate: "2026-09-07"
+      };
+
+      var state = {
+        activeTab: "schedule",
+        classes: [],
+        students: [],
+        assignments: [],
+        curriculumProgress: {},
+        scheduleItems: [],
+        settings: Object.assign({}, DEFAULT_SETTINGS),
+        selectedGrade: "9",
+        selectedWeek: 1,
+        curriculumViewMode: "weekly",
+        curriculumSearch: "",
+        selectedScheduleDay: "mon",
+        scheduleTypeFilter: "all",
+        scheduleViewMode: "daily",
+        assignmentSubTab: "unchecked",
+        checkingAssignmentId: "",
+        checkSearch: "",
+        assignmentClassFilter: "all",
+        selectedClassId: "",
+        studentSearch: "",
+        reportClassFilter: "all",
+        modalColorSelection: "blue",
+        appIconDataUrl: ""
+      };
+
+      /* 5. YARDIMCILAR */
+      function uid(p) { return p + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6); }
+
+      function esc(s) {
+        if (s === null || s === undefined) return "";
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function triggerHaptic(ms) {
+        try { if (state.settings.hapticFeedback && navigator.vibrate) navigator.vibrate(ms || 12); } catch (e) {}
+      }
+
+      function mapColorKey(raw, idx) {
+        if (!raw) return CLASS_COLORS[(idx || 0) % CLASS_COLORS.length].key;
+        var s = String(raw).toLowerCase();
+        if (CLASS_COLORS.some(function (c) { return c.key === s; })) return s;
+        if (s.indexOf("4f46") > -1) return "indigo";
+        if (s.indexOf("10b9") > -1 || s.indexOf("16a3") > -1) return "green";
+        if (s.indexOf("f59e") > -1 || s.indexOf("d977") > -1) return "amber";
+        if (s.indexOf("ec48") > -1 || s.indexOf("e11d") > -1) return "rose";
+        if (s.indexOf("8b5c") > -1 || s.indexOf("7c3a") > -1) return "purple";
+        return "blue";
+      }
+
+      function getClassColor(k) {
+        return CLASS_COLORS.find(function (c) { return c.key === mapColorKey(k, 0); }) || CLASS_COLORS[0];
+      }
+
+      function getTodayDayKey() { return ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][new Date().getDay()] || "mon"; }
+      function getDayInfo(k) { return WEEK_DAYS.find(function (d) { return d.key === k; }) || WEEK_DAYS[0]; }
+
+      function getDateOffsetStr(days) {
+        var d = new Date();
+        d.setDate(d.getDate() + (Number(days) || 0));
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+
+      function normalizeDateStr(val, fallbackDays) {
+        if (val && typeof val === "string") {
+          var c = val.trim();
+          if (/^\d{4}-\d{2}-\d{2}$/.test(c)) return c;
+          var p = c.split(/[-/.]/);
+          if (p.length === 3 && p[0].length === 4) return p[0] + "-" + p[1].padStart(2, "0") + "-" + p[2].padStart(2, "0");
+          if (p.length === 3 && p[2].length === 4) return p[2] + "-" + p[1].padStart(2, "0") + "-" + p[0].padStart(2, "0");
+        }
+        return getDateOffsetStr(fallbackDays !== undefined ? fallbackDays : 1);
+      }
+
+      function normalizeTimeStr(val, fallback) {
+        var fb = fallback || "07:30";
+        if (val && typeof val === "string") {
+          var m = val.trim().match(/^(\d{1,2}):(\d{1,2})/);
+          if (m) {
+            return String(Math.min(23, Math.max(0, parseInt(m[1], 10)))).padStart(2, "0") + ":" +
+                   String(Math.min(59, Math.max(0, parseInt(m[2], 10)))).padStart(2, "0");
+          }
+        }
+        return fb;
+      }
+
+      function formatTurkishDate(dateStr) {
+        if (!dateStr) return "";
+        var p = dateStr.split("-").map(Number);
+        if (p.length !== 3) return dateStr;
+        var dt = new Date(p[0], p[1] - 1, p[2]);
+        var months = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+        var days = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+        var prefix = dateStr === getDateOffsetStr(0) ? "Bugün • " : (dateStr === getDateOffsetStr(1) ? "Yarın • " : (dateStr === getDateOffsetStr(-1) ? "Dün • " : ""));
+        return prefix + p[2] + " " + months[p[1] - 1] + " " + days[dt.getDay()];
+      }
+
+      function getSmartSchoolWeek(startStr) {
+        var now = new Date();
+        var sDate = new Date(2026, 8, 7);
+        if (startStr && /^\d{4}-\d{2}-\d{2}$/.test(startStr)) {
+          var p = startStr.split("-").map(Number);
+          sDate = new Date(p[0], p[1] - 1, p[2]);
+        }
+        var diff = Math.floor((now - sDate) / 86400000);
+        if (diff < 0) return 1;
+        var w = Math.floor(diff / 7) + 1;
+        if (w > 10) w -= 1;
+        if (w > 20) w -= 2;
+        if (w > 28) w -= 1;
+        return Math.min(36, Math.max(1, w));
+      }
+
+      function showToast(msg, type) {
+        var area = document.getElementById("toast-area");
+        if (!area) return;
+        var el = document.createElement("div");
+        el.className = "toast-msg " + (type || "");
+        el.textContent = msg;
+        area.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 0.25s ease";
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 260);
+        }, 2300);
+      }
+
+      function copyToClipboard(text, okMsg) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(okMsg || "Panoya kopyalandı!", "success");
+        } catch (e) {
+          showToast("Kopyalama başarısız.", "error");
+        }
+        document.body.removeChild(ta);
+      }
+
+      function applyVisualSettings() {
+        var s = state.settings;
+        var scale = Math.min(115, Math.max(80, Number(s.fontScale) || 90));
+        document.documentElement.style.fontSize = scale + "%";
+        document.body.classList.toggle("dark-theme", Boolean(s.darkMode));
+        document.body.classList.toggle("compact-mode", Boolean(s.compactMode));
+      }
+
+      /* 6. ÖZEL 512x512 PNG İKON ÜRETİCİ */
+      function generateAppIconPNG() {
+        try {
+          var canvas = document.createElement("canvas");
+          canvas.width = 512;
+          canvas.height = 512;
+          var ctx = canvas.getContext("2d");
+          if (!ctx) return "";
+          var bg = ctx.createLinearGradient(0, 0, 512, 512);
+          bg.addColorStop(0, "#1E3A8A");
+          bg.addColorStop(1, "#0284C7");
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, 512, 512);
+
+          ctx.fillStyle = "#0F172A";
+          ctx.beginPath();
+          ctx.moveTo(256, 44); ctx.lineTo(392, 92); ctx.lineTo(256, 138); ctx.lineTo(120, 92);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#FBBF24";
+          ctx.lineWidth = 5;
+          ctx.stroke();
+
+          ctx.fillStyle = "#0F766E";
+          ctx.fillRect(76, 148, 360, 220);
+          ctx.strokeStyle = "#F59E0B";
+          ctx.lineWidth = 12;
+          ctx.strokeRect(76, 148, 360, 220);
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.textAlign = "center";
+          ctx.font = "bold 76px Georgia, serif";
+          ctx.fillText("π  ∑  √x", 256, 255);
+          ctx.fillStyle = "#A7F3D0";
+          ctx.font = "bold 34px sans-serif";
+          ctx.fillText("Öğretmen Asistanı", 256, 322);
+
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.moveTo(96, 405);
+          ctx.quadraticCurveTo(176, 384, 256, 408);
+          ctx.quadraticCurveTo(336, 384, 416, 405);
+          ctx.lineTo(416, 456);
+          ctx.quadraticCurveTo(336, 434, 256, 458);
+          ctx.quadraticCurveTo(176, 434, 96, 456);
+          ctx.closePath();
+          ctx.fill();
+
+          var url = canvas.toDataURL("image/png");
+          state.appIconDataUrl = url;
+          var link = document.getElementById("apple-touch-icon");
+          if (link && url) link.setAttribute("href", url);
+          return url;
+        } catch (e) {
+          return "";
+        }
+      }
+
+      /* 7. VERİ SAKLAMA & MİGRASYON */
+      function initEmptyData() {
+        state.classes = [];
+        state.students = [];
+        state.assignments = [];
+        state.scheduleItems = [];
+        state.curriculumProgress = {};
+        state.selectedClassId = "";
+        state.checkingAssignmentId = "";
+        state.selectedScheduleDay = getTodayDayKey();
+        state.selectedWeek = getSmartSchoolWeek(state.settings.schoolStartDate);
+        saveState();
+      }
+
+      function saveState() {
+        safeStorage.setItem(STORAGE_KEY, JSON.stringify({
+          app: "Öğretmen Asistanı",
+          version: 6,
+          data: {
+            classes: state.classes,
+            students: state.students,
+            assignments: state.assignments,
+            curriculumProgress: state.curriculumProgress,
+            scheduleItems: state.scheduleItems,
+            settings: state.settings
+          }
+        }));
+      }
+
+      function loadState() {
+        var raw = safeStorage.getItem(STORAGE_KEY);
+        var migrated = false;
+        if (!raw) {
+          for (var i = 0; i < LEGACY_KEYS.length; i++) {
+            var leg = safeStorage.getItem(LEGACY_KEYS[i]);
+            if (leg) { raw = leg; migrated = true; break; }
+          }
+        }
+        if (!raw) {
+          initEmptyData();
+          applyVisualSettings();
+          return;
+        }
+        try {
+          var parsed = JSON.parse(raw);
+          var p = (parsed && parsed.data && typeof parsed.data === "object") ? parsed.data : parsed;
+          state.classes = (Array.isArray(p.classes) ? p.classes : []).map(function (c, idx) {
+            return {
+              id: c.id || uid("cls"),
+              name: c.name || "Sınıf",
+              subjectNote: c.subjectNote || c.note || "Matematik",
+              color: mapColorKey(c.color, idx)
+            };
+          });
+          state.students = Array.isArray(p.students) ? p.students : [];
+          state.assignments = Array.isArray(p.assignments) ? p.assignments : [];
+          state.curriculumProgress = (p.curriculumProgress && typeof p.curriculumProgress === "object") ? p.curriculumProgress : {};
+          state.scheduleItems = Array.isArray(p.scheduleItems) ? p.scheduleItems : [];
+          state.settings = Object.assign({}, DEFAULT_SETTINGS, p.settings || {});
+          if (migrated) saveState();
+        } catch (e) {
+          initEmptyData();
+        }
+        state.selectedWeek = getSmartSchoolWeek(state.settings.schoolStartDate);
+        state.selectedScheduleDay = getTodayDayKey();
+        if (state.classes.length > 0 && !state.classes.some(function (c) { return c.id === state.selectedClassId; })) {
+          state.selectedClassId = state.classes[0].id;
+        }
+        applyVisualSettings();
+      }
+
+      /* 8. KAZANIM VE İSTATİSTİK YARDIMCILARI */
+      function getWeekEntry(grade, weekNum) {
+        var list = RAW_CURRICULUM[grade] || RAW_CURRICULUM["9"];
+        var row = list.find(function (r) { return r[0] === Number(weekNum); }) || list[0];
+        var key = grade + "_" + row[0];
+        var prog = state.curriculumProgress[key] || {};
+        return {
+          key: key,
+          grade: grade,
+          w: row[0],
+          range: row[1],
+          term: row[2],
+          unit: prog.customUnit || row[3],
+          outcomes: (Array.isArray(prog.customOutcomes) && prog.customOutcomes.length > 0) ? prog.customOutcomes : [row[4]],
+          completed: Boolean(prog.completed),
+          note: prog.note || ""
+        };
+      }
+
+      function getGradeCompletedCount(grade) {
+        var c = 0;
+        for (var i = 1; i <= 36; i++) {
+          if (state.curriculumProgress[grade + "_" + i] && state.curriculumProgress[grade + "_" + i].completed) c++;
+        }
+        return c;
+      }
+
+      function getAssignmentStats(asg) {
+        var clsStus = state.students.filter(function (s) { return s.classId === asg.classId; });
+        var c = { done: 0, late: 0, partial: 0, missed: 0, absent: 0, unchecked: 0, checkedCount: 0, total: clsStus.length };
+        clsStus.forEach(function (stu) {
+          var st = (asg.records && asg.records[stu.id]) ? asg.records[stu.id].status : null;
+          if (st && Object.prototype.hasOwnProperty.call(c, st)) { c[st]++; c.checkedCount++; }
+          else { c.unchecked++; }
+        });
+        return c;
+      }
+
+      function isAssignmentFullyChecked(asg) {
+        var s = getAssignmentStats(asg);
+        return s.total > 0 && s.checkedCount === s.total;
+      }
+
+      function getStudentStats(studentId, classId) {
+        var clsAsgs = state.assignments.filter(function (a) { return a.classId === classId; });
+        var c = { done: 0, late: 0, partial: 0, missed: 0, absent: 0, total: clsAsgs.length };
+        clsAsgs.forEach(function (a) {
+          var st = (a.records && a.records[studentId]) ? a.records[studentId].status : null;
+          if (st && Object.prototype.hasOwnProperty.call(c, st)) c[st]++;
+        });
+        return c;
+      }
+
+      /* 9. TAKVİM (.ICS) BİLDİRİMLERİ */
+      function downloadICSReminder(asgId) {
+        try {
+          var asg = state.assignments.find(function (a) { return a.id === asgId; });
+          if (!asg) return false;
+          var cls = state.classes.find(function (c) { return c.id === asg.classId; });
+          var clsName = cls ? cls.name : "Sınıf";
+          var dStr = normalizeDateStr(asg.dueDate, 1).replace(/-/g, "");
+          var tParts = normalizeTimeStr(asg.notifyTime, "07:30").split(":");
+          var endHh = String(Math.min(23, Number(tParts[0]) + 1)).padStart(2, "0");
+          var summary = "Ödev Kontrolü: [" + clsName + "] " + asg.title;
+          var ics = [
+            "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//OgretmenAsistani//TR", "BEGIN:VEVENT",
+            "UID:" + asg.id + "@ogretmenasistani",
+            "DTSTART:" + dStr + "T" + tParts[0] + tParts[1] + "00",
+            "DTEND:" + dStr + "T" + endHh + tParts[1] + "00",
+            "SUMMARY:" + summary,
+            "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + summary, "TRIGGER:PT0M", "END:VALARM",
+            "END:VEVENT", "END:VCALENDAR"
+          ].join("\r\n");
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+          a.download = "Odev_Alarmi_" + clsName.replace(/\s+/g, "_") + ".ics";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          return true;
+        } catch (e) { return false; }
+      }
+
+      function downloadScheduleICS(schId) {
+        try {
+          var item = state.scheduleItems.find(function (s) { return s.id === schId; });
+          if (!item) return;
+          var dayMap = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+          var targetDay = dayMap[item.day] !== undefined ? dayMap[item.day] : 1;
+          var dt = new Date();
+          dt.setDate(dt.getDate() + ((targetDay - dt.getDay() + 7) % 7));
+          var dStr = dt.getFullYear() + String(dt.getMonth() + 1).padStart(2, "0") + String(dt.getDate()).padStart(2, "0");
+          var st = normalizeTimeStr(item.startTime, "08:30").replace(":", "");
+          var en = normalizeTimeStr(item.endTime, "09:10").replace(":", "");
+          var ics = [
+            "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//OgretmenAsistani//TR", "BEGIN:VEVENT",
+            "UID:" + item.id + "@ogretmenasistani",
+            "DTSTART:" + dStr + "T" + st + "00",
+            "DTEND:" + dStr + "T" + en + "00",
+            "SUMMARY:" + item.title + (item.location ? " (" + item.location + ")" : ""),
+            "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + item.title, "TRIGGER:-PT30M", "END:VALARM",
+            "END:VEVENT", "END:VCALENDAR"
+          ].join("\r\n");
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+          a.download = "Ders_Alarmi_" + item.day + ".ics";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast("30 dk öncesi ders hatırlatıcısı (.ics) indirildi.", "success");
+        } catch (e) { showToast("Takvim dosyası indirilemedi.", "error"); }
+      }
+
+      /* 10. GÖRÜNÜM ŞABLONLARI (ZERO INLINE ONCLICK -> DATA-ACTION) */
+      function renderScheduleTab() {
+        var todayKey = getTodayDayKey();
+        var todayInfo = getDayInfo(todayKey);
+        var todayList = state.scheduleItems
+          .filter(function (i) { return i.day === todayKey; })
+          .sort(function (a, b) { return (a.startTime || "").localeCompare(b.startTime || ""); });
+        var schoolCnt = todayList.filter(function (i) { return i.type === "school"; }).length;
+        var privCnt = todayList.filter(function (i) { return i.type === "private"; }).length;
+        var nowHHMM = String(new Date().getHours()).padStart(2, "0") + ":" + String(new Date().getMinutes()).padStart(2, "0");
+        var nextL = todayList.find(function (i) { return (i.startTime || "") >= nowHHMM; }) || todayList[0];
+
+        var banner = '<div class="card" style="background:linear-gradient(135deg, var(--primary-soft) 0%, var(--bg-card) 100%);">' +
+          '<div class="flex-between">' +
+            '<div class="min-w-0">' +
+              '<div class="text-xxs font-extrabold" style="color:var(--primary); text-transform:uppercase;">📅 Bugün • ' + todayInfo.full + '</div>' +
+              '<div class="text-xs font-bold mt-1">' + (todayList.length === 0 ? "Bugün kayıtlı ders yok." : "🏫 " + schoolCnt + " Okul Dersi • 🎓 " + privCnt + " Özel Ders") + '</div>' +
+              (nextL ? '<div class="text-xxs text-sub mt-1 truncate">Sıradaki: <strong>' + esc(nextL.startTime) + '</strong> • ' + esc(nextL.title) + '</div>' : '') +
+            '</div>' +
+            (state.selectedScheduleDay !== todayKey ? '<button type="button" class="btn btn-soft btn-pill" data-action="sch-day" data-day="' + todayKey + '">Bugün</button>' : '') +
+          '</div>' +
+        '</div>';
+
+        var controls = '<div class="flex-between">' +
+          '<div class="pill-scroll" style="flex:1;">' +
+            '<button type="button" class="filter-pill ' + (state.scheduleTypeFilter === "all" ? "active" : "") + '" data-action="sch-filter" data-val="all">Tümü</button>' +
+            '<button type="button" class="filter-pill ' + (state.scheduleTypeFilter === "school" ? "active" : "") + '" data-action="sch-filter" data-val="school">🏫 Okul</button>' +
+            '<button type="button" class="filter-pill ' + (state.scheduleTypeFilter === "private" ? "active" : "") + '" data-action="sch-filter" data-val="private">🎓 Özel Ders</button>' +
+          '</div>' +
+          '<div class="segmented-2" style="width:9.5rem; flex-shrink:0;">' +
+            '<button type="button" class="seg-btn ' + (state.scheduleViewMode === "daily" ? "active" : "") + '" style="padding:0.35rem; font-size:0.6875rem;" data-action="sch-view" data-val="daily">Günlük Akış</button>' +
+            '<button type="button" class="seg-btn ' + (state.scheduleViewMode === "weekly" ? "active" : "") + '" style="padding:0.35rem; font-size:0.6875rem;" data-action="sch-view" data-val="weekly">Haftalık Tablo</button>' +
+          '</div>' +
+        '</div>';
+
+        if (state.scheduleViewMode === "weekly") {
+          var tableHtml = WEEK_DAYS.map(function (d) {
+            var dItems = state.scheduleItems.filter(function (i) {
+              return i.day === d.key && (state.scheduleTypeFilter === "all" || i.type === state.scheduleTypeFilter);
+            }).sort(function (a, b) { return (a.startTime || "").localeCompare(b.startTime || ""); });
+
+            var rows = dItems.length === 0
+              ? '<div class="text-xxs text-sub" style="padding:0.6rem 0.875rem;">Ders kaydı yok</div>'
+              : dItems.map(function (it) {
+                  var isP = it.type === "private";
+                  var mCls = !isP ? state.classes.find(function (c) { return c.id === it.classId || c.name === it.title; }) : null;
+                  var cObj = mCls ? getClassColor(mCls.color) : null;
+                  return '<div class="student-row" style="cursor:pointer;" data-action="sch-edit" data-id="' + it.id + '">' +
+                    '<div class="flex-center min-w-0">' +
+                      '<span class="badge" style="' + (isP ? 'background:var(--absent-soft); color:var(--absent);' : 'background:' + (cObj ? cObj.soft : 'var(--primary-soft)') + '; color:' + (cObj ? cObj.hex : 'var(--primary)') + ';') + '">' + esc(it.startTime) + '-' + esc(it.endTime) + '</span>' +
+                      '<div class="min-w-0"><div class="text-xs font-bold truncate">' + esc(mCls ? mCls.name : it.title) + '</div>' +
+                      '<div class="text-xxs text-sub truncate">' + (isP ? "🎓 Özel Ders" : "🏫 " + esc(it.period || "Okul")) + (it.location ? " • " + esc(it.location) : "") + '</div></div>' +
+                    '</div><span class="text-xs text-sub">✎</span></div>';
+                }).join("");
+
+            return '<div class="card-flush">' +
+              '<div class="flex-between" style="padding:0.5rem 0.875rem; background:var(--bg-soft); border-bottom:1px solid var(--border);">' +
+                '<span class="text-xs font-extrabold" style="' + (d.weekend ? 'color:var(--absent);' : '') + '">' + d.full + '</span>' +
+                '<button type="button" class="btn btn-soft" style="padding:0.25rem 0.5rem; font-size:0.6875rem;" data-action="sch-add" data-day="' + d.key + '">+ Ekle</button>' +
+              '</div>' + rows + '</div>';
+          }).join("");
+          return banner + controls + tableHtml;
+        }
+
+        var dayBar = '<div class="day-7-grid">' + WEEK_DAYS.map(function (d) {
+          var hasS = state.scheduleItems.some(function (i) { return i.day === d.key && i.type === "school"; });
+          var hasP = state.scheduleItems.some(function (i) { return i.day === d.key && i.type === "private"; });
+          return '<button type="button" class="day-btn ' + (d.weekend ? 'weekend ' : '') + (state.selectedScheduleDay === d.key ? 'active' : '') + '" data-action="sch-day" data-day="' + d.key + '">' +
+            '<span style="font-size:0.75rem; font-weight:800;">' + d.short + '</span>' +
+            '<div class="day-dot-row">' +
+              (hasS ? '<span style="width:0.3125rem; height:0.3125rem; border-radius:50%; background:var(--primary);"></span>' : '') +
+              (hasP ? '<span style="width:0.3125rem; height:0.3125rem; border-radius:50%; background:var(--absent);"></span>' : '') +
+            '</div></button>';
+        }).join("") + '</div>';
+
+        var selDay = getDayInfo(state.selectedScheduleDay);
+        var list = state.scheduleItems.filter(function (i) {
+          return i.day === state.selectedScheduleDay && (state.scheduleTypeFilter === "all" || i.type === state.scheduleTypeFilter);
+        }).sort(function (a, b) { return (a.startTime || "").localeCompare(b.startTime || ""); });
+
+        var dayHead = '<div class="flex-between">' +
+          '<span class="font-extrabold" style="font-size:1rem;">' + selDay.full + '</span>' +
+          '<div class="flex-center">' +
+            '<button type="button" class="btn btn-soft" style="padding:0.375rem 0.625rem; font-size:0.71875rem;" data-action="sch-add" data-day="' + selDay.key + '" data-type="school">+ Okul</button>' +
+            '<button type="button" class="btn btn-purple-soft" style="padding:0.375rem 0.625rem; font-size:0.71875rem;" data-action="sch-add" data-day="' + selDay.key + '" data-type="private">+ Özel Ders</button>' +
+          '</div>' +
+        '</div>';
+
+        var cards = list.length === 0
+          ? '<div class="card" style="text-align:center; padding:1.75rem 1rem;">' +
+              '<div class="font-bold text-sm">' + selDay.full + ' günü için ders kaydı yok</div>' +
+              '<div class="text-xxs text-sub mt-1">Kayıtlı sınıflarınızdan okul dersi ekleyebilir, özel ders planlayabilir veya JSON içe aktarabilirsiniz.</div>' +
+              '<div class="flex-center mt-3" style="justify-content:center; flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-primary" style="font-size:0.75rem;" data-action="sch-add" data-day="' + selDay.key + '">+ Ders Ekle</button>' +
+                '<button type="button" class="btn btn-soft" style="font-size:0.75rem;" data-action="open-import">📥 JSON İçe Aktar</button>' +
+              '</div>' +
+            '</div>'
+          : list.map(function (it) {
+              var isP = it.type === "private";
+              var mCls = !isP ? state.classes.find(function (c) { return c.id === it.classId || c.name === it.title; }) : null;
+              var cObj = mCls ? getClassColor(mCls.color) : null;
+              return '<div class="card ' + (isP ? 'lesson-card-private' : 'lesson-card-school') + '" ' + (cObj ? 'style="border-left-color:' + cObj.hex + ';"' : '') + '>' +
+                '<div class="flex-between" style="align-items:flex-start;">' +
+                  '<div class="flex-wrap">' +
+                    '<span class="badge" style="' + (isP ? 'background:var(--absent-soft); color:var(--absent);' : 'background:' + (cObj ? cObj.soft : 'var(--primary-soft)') + '; color:' + (cObj ? cObj.hex : 'var(--primary)') + ';') + '">' + (isP ? "🎓 Özel Ders" : "🏫 Okul") + '</span>' +
+                    '<span class="badge" style="background:var(--bg-muted);">⏰ ' + esc(it.startTime) + ' - ' + esc(it.endTime) + '</span>' +
+                    (it.period ? '<span class="badge" style="background:var(--partial-soft); color:var(--partial);">' + esc(it.period) + '</span>' : '') +
+                  '</div>' +
+                  '<div class="flex-center">' +
+                    (mCls ? '<button type="button" class="btn btn-green-soft" style="padding:0.35rem 0.5rem; font-size:0.6875rem;" data-action="sch-assign" data-cls="' + mCls.id + '" data-subj="' + esc(it.subject || "Matematik") + '">+ Ödev</button>' : '') +
+                    '<button type="button" class="btn btn-amber-soft btn-icon" title="30 dk öncesi alarm (.ics)" data-action="sch-ics" data-id="' + it.id + '">🔔</button>' +
+                    '<button type="button" class="btn btn-soft btn-icon" title="Düzenle" data-action="sch-edit" data-id="' + it.id + '">✎</button>' +
+                    '<button type="button" class="btn btn-danger-soft btn-icon" title="Sil" data-action="sch-del" data-id="' + it.id + '">🗑</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="font-extrabold mt-2" style="font-size:0.95rem;">' + esc(mCls ? mCls.name : it.title) + '</div>' +
+                (it.subject ? '<div class="text-xs font-bold mt-1 text-sub">📘 ' + esc(it.subject) + '</div>' : '') +
+                (it.location ? '<div class="text-xs font-bold mt-1" style="color:' + (isP ? 'var(--absent)' : 'var(--primary)') + ';">📍 ' + esc(it.location) + '</div>' : '') +
+                (it.note ? '<div class="text-xs text-sub mt-1">📝 ' + esc(it.note) + '</div>' : '') +
+              '</div>';
+            }).join("");
+
+        return banner + controls + dayBar + dayHead + cards;
+      }
+
+      function renderCheckView(asgId) {
+        var asg = state.assignments.find(function (a) { return a.id === asgId; });
+        if (!asg) return '<div class="card"><button type="button" class="btn btn-primary" data-action="asg-back">← Ödevlere Dön</button></div>';
+
+        var cls = state.classes.find(function (c) { return c.id === asg.classId; });
+        var cObj = getClassColor(cls ? cls.color : "blue");
+        var stats = getAssignmentStats(asg);
+
+        var statsHtml = STATUS_LIST.map(function (st) {
+          var cnt = stats[st.key];
+          var pct = stats.total > 0 ? Math.round((cnt / stats.total) * 100) : 0;
+          return '<div class="stat-mini-box" style="background:' + st.softBg + '; color:' + st.color + ';">' +
+            '<div class="stat-mini-num">' + cnt + '</div><div class="stat-mini-lbl">' + st.shortLabel + '</div><div style="font-size:0.55rem; font-weight:700;">%' + pct + '</div>' +
+          '</div>';
+        }).join("") + '<div class="stat-mini-box" style="background:var(--bg-muted); color:var(--text-sub);">' +
+          '<div class="stat-mini-num">' + stats.unchecked + '</div><div class="stat-mini-lbl">Bekleyen</div><div style="font-size:0.55rem; font-weight:700;">%' + (stats.total > 0 ? Math.round((stats.unchecked / stats.total) * 100) : 0) + '</div>' +
+        '</div>';
+
+        var stus = state.students.filter(function (s) { return s.classId === asg.classId; }).sort(function (a, b) {
+          var mode = state.settings.studentSortMode || "number";
+          if (mode === "unchecked_first" || mode === "pending") {
+            var ad = (asg.records && asg.records[a.id] && asg.records[a.id].status) ? 1 : 0;
+            var bd = (asg.records && asg.records[b.id] && asg.records[b.id].status) ? 1 : 0;
+            if (ad !== bd) return ad - bd;
+          }
+          if (mode === "number" || mode === "unchecked_first" || mode === "pending") {
+            var na = parseInt(a.number, 10), nb = parseInt(b.number, 10);
+            if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+          }
+          return a.name.localeCompare(b.name, "tr");
+        });
+
+        var q = state.checkSearch.trim().toLocaleLowerCase("tr");
+        var filtered = q ? stus.filter(function (s) {
+          return s.name.toLocaleLowerCase("tr").includes(q) || (s.number && s.number.includes(q));
+        }) : stus;
+
+        var stuCards = filtered.map(function (stu) {
+          var rec = (asg.records && asg.records[stu.id]) ? asg.records[stu.id] : { status: null, note: "" };
+          var hasN = rec.note && rec.note.trim().length > 0;
+          var btns = STATUS_LIST.map(function (st) {
+            var on = rec.status === st.key;
+            return '<button type="button" class="status-btn ' + (on ? st.onClass : st.offClass) + '" data-action="chk-status" data-asg="' + asg.id + '" data-stu="' + stu.id + '" data-st="' + st.key + '">' + st.icon + '<span>' + st.label + '</span></button>';
+          }).join("");
+
+          return '<div class="card">' +
+            '<div class="flex-between">' +
+              '<div class="flex-center min-w-0">' +
+                '<div class="avatar-circle">' + esc(stu.number || stu.name.charAt(0)) + '</div>' +
+                '<div class="min-w-0"><div class="text-sm font-bold truncate">' + esc(stu.name) + '</div>' +
+                '<div class="text-xxs text-sub">' + (stu.number ? "Okul No: " + esc(stu.number) : "") + '</div></div>' +
+              '</div>' +
+              '<button type="button" class="btn ' + (hasN ? 'btn-soft' : 'btn-gray') + '" style="padding:0.35rem 0.6rem; font-size:0.72rem;" data-action="chk-toggle-note" data-stu="' + stu.id + '">' + (hasN ? "Notlu" : "+ Not") + '</button>' +
+            '</div>' +
+            '<div class="status-5-grid">' + btns + '</div>' +
+            '<div id="note-box-' + stu.id + '" class="' + (hasN ? '' : 'hidden') + ' mt-2">' +
+              '<input type="text" class="form-control" style="padding:0.45rem 0.6rem; font-size:0.78rem;" value="' + esc(rec.note || "") + '" placeholder="Öğrenciye özel ödev notu..." data-input-action="chk-note" data-asg="' + asg.id + '" data-stu="' + stu.id + '" />' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        return '<div class="flex-between">' +
+          '<button type="button" class="btn btn-gray" style="padding:0.45rem 0.7rem; font-size:0.75rem;" data-action="asg-back">← Ödevlere Dön</button>' +
+          '<span class="badge" style="background:var(--primary-soft); color:var(--primary);">' + stats.checkedCount + '/' + stats.total + ' Kontrol Edildi</span>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="flex-between" style="align-items:flex-start;">' +
+            '<div class="flex-wrap">' +
+              '<span class="badge" style="background:' + cObj.soft + '; color:' + cObj.hex + ';">' + esc(cls ? cls.name : "Sınıf") + '</span>' +
+              '<span class="badge" style="background:var(--partial-soft); color:var(--partial);">' + formatTurkishDate(asg.dueDate) + '</span>' +
+            '</div>' +
+            '<div class="flex-center">' +
+              '<button type="button" class="btn btn-amber-soft btn-icon" title="Sabah Alarmı" data-action="asg-ics" data-id="' + asg.id + '">🔔</button>' +
+              '<button type="button" class="btn btn-soft btn-icon" title="Düzenle" data-action="asg-edit" data-id="' + asg.id + '">✎</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="font-extrabold mt-2" style="font-size:1rem;">' + esc(asg.title) + '</div>' +
+          (asg.description ? '<div class="text-xs text-sub mt-1">' + esc(asg.description) + '</div>' : '') +
+          '<div class="stats-6-grid">' + statsHtml + '</div>' +
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.75rem;">' +
+            '<button type="button" class="btn btn-green-soft" style="font-size:0.75rem; padding:0.55rem 0.35rem;" data-action="chk-all-done" data-id="' + asg.id + '">✓ Tümünü Yaptı İşaretle</button>' +
+            '<button type="button" class="btn btn-soft" style="font-size:0.75rem; padding:0.55rem 0.35rem;" data-action="chk-copy-report" data-id="' + asg.id + '">📋 Raporu Kopyala</button>' +
+          '</div>' +
+          '<div class="mt-2"><input type="search" id="check-search" class="form-control" style="padding:0.5rem 0.75rem; font-size:0.8125rem;" value="' + esc(state.checkSearch) + '" placeholder="Öğrenci adı veya okul no ara..." data-input-action="chk-search" /></div>' +
+        '</div>' + (stuCards || '<div class="card text-xs text-sub" style="text-align:center;">Sınıfta öğrenci bulunmuyor.</div>');
+      }
+
+      function renderAssignmentsTab() {
+        var scoped = state.assignmentClassFilter === "all"
+          ? state.assignments
+          : state.assignments.filter(function (a) { return a.classId === state.assignmentClassFilter; });
+        var unchecked = scoped.filter(function (a) { return !isAssignmentFullyChecked(a); });
+        var checked = scoped.filter(function (a) { return isAssignmentFullyChecked(a); });
+
+        var subTabs = '<div class="subtab-bar">' +
+          '<button type="button" class="subtab-btn ' + (state.assignmentSubTab === "unchecked" ? "active" : "") + '" data-action="asg-subtab" data-val="unchecked"><span>⏳ Kontrol Edilmeyenler</span><span class="subtab-badge">' + unchecked.length + '</span></button>' +
+          '<button type="button" class="subtab-btn ' + (state.assignmentSubTab === "checked" ? "active" : "") + '" data-action="asg-subtab" data-val="checked"><span>✅ Kontrol Edilenler</span><span class="subtab-badge">' + checked.length + '</span></button>' +
+        '</div>';
+
+        var pills = '<div class="pill-scroll">' +
+          '<button type="button" class="filter-pill ' + (state.assignmentClassFilter === "all" ? "active" : "") + '" data-action="asg-filter" data-val="all">Tüm Sınıflar (' + state.assignments.length + ')</button>' +
+          state.classes.map(function (c) {
+            var cnt = state.assignments.filter(function (a) { return a.classId === c.id; }).length;
+            return '<button type="button" class="filter-pill ' + (state.assignmentClassFilter === c.id ? "active" : "") + '" data-action="asg-filter" data-val="' + c.id + '">' + esc(c.name) + ' (' + cnt + ')</button>';
+          }).join("") +
+        '</div>';
+
+        var activeList = state.assignmentSubTab === "checked" ? checked : unchecked;
+        if (activeList.length === 0) {
+          return subTabs + pills + '<div class="card" style="text-align:center; padding:2rem 1rem;">' +
+            '<div class="font-bold">' + (state.assignmentSubTab === "checked" ? "Henüz kontrolü tamamlanan ödev yok" : "Kontrol bekleyen ödev yok") + '</div>' +
+            '<p class="text-xs text-sub mt-1">' + (state.assignmentSubTab === "checked" ? "Bir ödevdeki tüm öğrenciler işaretlendiğinde otomatik buraya taşınır." : "Yeni ödev ekleyebilir veya dışarıdan JSON yedeği yükleyebilirsiniz.") + '</p>' +
+            (state.assignmentSubTab === "unchecked"
+              ? '<div class="flex-center mt-3" style="justify-content:center; flex-wrap:wrap;">' +
+                  '<button type="button" class="btn btn-primary" data-action="asg-new">+ Yeni Ödev Ver</button>' +
+                  '<button type="button" class="btn btn-soft" data-action="open-import">📥 JSON İçe Aktar</button>' +
+                '</div>'
+              : '') +
+          '</div>';
+        }
+
+        var cards = activeList.map(function (asg) {
+          var cls = state.classes.find(function (c) { return c.id === asg.classId; });
+          var cObj = getClassColor(cls ? cls.color : "blue");
+          var st = getAssignmentStats(asg);
+          var tot = st.total || 1;
+          var doneAll = isAssignmentFullyChecked(asg);
+          var bars = STATUS_LIST.map(function (s) {
+            var p = (st[s.key] / tot) * 100;
+            return p > 0 ? '<div style="width:' + p + '%; background:' + s.color + '; height:100%;"></div>' : '';
+          }).join("");
+
+          return '<div class="card">' +
+            '<div class="flex-between" style="align-items:flex-start;">' +
+              '<div class="flex-wrap" style="cursor:pointer; flex:1;" data-action="asg-open-check" data-id="' + asg.id + '">' +
+                '<span class="badge" style="background:' + cObj.soft + '; color:' + cObj.hex + ';">' + esc(cls ? cls.name : "Sınıf") + '</span>' +
+                (asg.subject ? '<span class="badge" style="background:var(--bg-muted);">' + esc(asg.subject) + '</span>' : '') +
+                '<span class="badge" style="background:var(--partial-soft); color:var(--partial);">' + formatTurkishDate(asg.dueDate) + '</span>' +
+              '</div>' +
+              '<div class="flex-center">' +
+                '<button type="button" class="btn btn-soft btn-icon" data-action="asg-edit" data-id="' + asg.id + '">✎</button>' +
+                '<button type="button" class="btn btn-danger-soft btn-icon" data-action="asg-del" data-id="' + asg.id + '">🗑</button>' +
+              '</div>' +
+            '</div>' +
+            '<div style="cursor:pointer;" data-action="asg-open-check" data-id="' + asg.id + '">' +
+              '<div class="font-bold mt-2" style="font-size:0.95rem;">' + esc(asg.title) + '</div>' +
+              '<div class="flex-between text-xxs font-bold mt-2"><span>' + st.checkedCount + ' / ' + st.total + ' öğrenci kontrol edildi</span><span>%' + (st.total > 0 ? Math.round((st.checkedCount / st.total) * 100) : 0) + '</span></div>' +
+              '<div class="progress-track">' + bars + '</div>' +
+              '<div class="flex-wrap text-xxs font-bold">' +
+                '<span style="color:var(--done);">Yaptı:' + st.done + '</span>' +
+                '<span style="color:var(--late);">Geç:' + st.late + '</span>' +
+                '<span style="color:var(--partial);">Eksik:' + st.partial + '</span>' +
+                '<span style="color:var(--missed);">Yapmadı:' + st.missed + '</span>' +
+                '<span style="color:var(--absent);">Gelmedi:' + st.absent + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="card-actions-grid">' +
+              '<button type="button" class="btn btn-amber-soft" style="font-size:0.75rem; padding:0.5rem;" data-action="asg-ics" data-id="' + asg.id + '">🔔 Sabah Alarmı (' + esc(asg.notifyTime || "07:30") + ')</button>' +
+              '<button type="button" class="btn ' + (doneAll ? 'btn-green-soft' : 'btn-primary') + '" style="font-size:0.75rem; padding:0.5rem;" data-action="asg-open-check" data-id="' + asg.id + '">' + (doneAll ? "👁️ Kontrolü Gör" : "✓ Kontrol Et") + '</button>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        return subTabs + pills + cards;
+      }
+
+      function renderClassesTab() {
+        if (state.classes.length === 0) {
+          return '<div class="card" style="text-align:center; padding:2rem 1rem;">' +
+            '<div class="font-bold">Henüz sınıf ve öğrenci kaydı yok</div>' +
+            '<p class="text-xs text-sub mt-1">Manuel olarak sınıf oluşturabilir veya hazır JSON listenizi içe aktarabilirsiniz.</p>' +
+            '<div class="flex-center mt-3" style="justify-content:center; flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-primary" data-action="cls-new">+ İlk Sınıfı Oluştur</button>' +
+              '<button type="button" class="btn btn-soft" data-action="open-import">📥 JSON İçe Aktar</button>' +
+            '</div>' +
+          '</div>';
+        }
+        if (!state.classes.some(function (c) { return c.id === state.selectedClassId; })) {
+          state.selectedClassId = state.classes[0].id;
+        }
+        var cls = state.classes.find(function (c) { return c.id === state.selectedClassId; });
+        var cObj = getClassColor(cls.color);
+
+        var pills = '<div class="pill-scroll">' + state.classes.map(function (c) {
+          var cc = getClassColor(c.color);
+          var cnt = state.students.filter(function (s) { return s.classId === c.id; }).length;
+          var sel = c.id === cls.id;
+          return '<button type="button" class="filter-pill ' + (sel ? 'active' : '') + '" ' + (sel ? 'style="background:' + cc.hex + '; border-color:' + cc.hex + ';"' : '') + ' data-action="cls-select" data-id="' + c.id + '">' + esc(c.name) + ' (' + cnt + ')</button>';
+        }).join("") + '</div>';
+
+        var stus = state.students.filter(function (s) { return s.classId === cls.id; }).sort(function (a, b) {
+          var na = parseInt(a.number, 10), nb = parseInt(b.number, 10);
+          if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+          return a.name.localeCompare(b.name, "tr");
+        });
+        var q = state.studentSearch.trim().toLocaleLowerCase("tr");
+        var filtered = q ? stus.filter(function (s) {
+          return s.name.toLocaleLowerCase("tr").includes(q) || (s.number && s.number.includes(q)) || (s.note && s.note.toLocaleLowerCase("tr").includes(q));
+        }) : stus;
+
+        var head = '<div class="card">' +
+          '<div class="flex-between">' +
+            '<div><div class="font-extrabold" style="font-size:1.05rem; color:' + cObj.hex + ';">' + esc(cls.name) + ' Sınıfı</div>' +
+            '<div class="text-xs text-sub">' + stus.length + ' öğrenci' + (cls.subjectNote ? " • " + esc(cls.subjectNote) : "") + '</div></div>' +
+            '<div class="flex-center">' +
+              '<button type="button" class="btn btn-green" style="padding:0.45rem 0.65rem; font-size:0.75rem;" data-action="stu-add-bulk" data-id="' + cls.id + '">+ Öğrenci</button>' +
+              '<button type="button" class="btn btn-soft btn-icon" data-action="cls-edit" data-id="' + cls.id + '">✎</button>' +
+              '<button type="button" class="btn btn-danger-soft btn-icon" data-action="cls-del" data-id="' + cls.id + '">🗑</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mt-2"><input type="search" id="stu-search" class="form-control" style="padding:0.5rem 0.75rem; font-size:0.8125rem;" value="' + esc(state.studentSearch) + '" placeholder="Ad Soyad, Okul No veya Veli Notu ara..." data-input-action="stu-search" /></div>' +
+        '</div>';
+
+        var listHtml = filtered.length === 0
+          ? '<div class="card text-xs text-sub" style="text-align:center;">Öğrenci bulunamadı.</div>'
+          : '<div class="card-flush">' + filtered.map(function (s) {
+              var st = getStudentStats(s.id, cls.id);
+              return '<div class="student-row">' +
+                '<div class="flex-center min-w-0" style="flex:1;">' +
+                  '<div class="avatar-circle">' + esc(s.number || s.name.charAt(0)) + '</div>' +
+                  '<div class="min-w-0"><div class="text-sm font-bold truncate">' + esc(s.name) + '</div>' +
+                  (s.note ? '<div class="text-xxs text-sub truncate">📝 ' + esc(s.note) + '</div>' : '') +
+                  '<div class="flex-wrap text-xxs font-bold mt-1">' +
+                    '<span style="color:var(--done);">Y:' + st.done + '</span> <span style="color:var(--late);">G:' + st.late + '</span> <span style="color:var(--partial);">E:' + st.partial + '</span> <span style="color:var(--missed);">Ym:' + st.missed + '</span> <span style="color:var(--absent);">Gl:' + st.absent + '</span>' +
+                  '</div></div>' +
+                '</div>' +
+                '<div class="flex-center">' +
+                  '<button type="button" class="btn btn-soft btn-icon" data-action="stu-edit" data-id="' + s.id + '">✎</button>' +
+                  '<button type="button" class="btn btn-danger-soft btn-icon" data-action="stu-del" data-id="' + s.id + '">🗑</button>' +
+                '</div>' +
+              '</div>';
+            }).join("") + '</div>';
+
+        return pills + head + listHtml;
+      }
+
+      function renderCurriculumTab() {
+        var grades = ["9", "10", "11", "12"];
+        var doneCount = getGradeCompletedCount(state.selectedGrade);
+        var pct = Math.round((doneCount / 36) * 100);
+        var currentWeek = getSmartSchoolWeek(state.settings.schoolStartDate);
+
+        var gradeTabs = '<div class="segmented-4">' + grades.map(function (g) {
+          var lbl = g === "9" ? "9. Sınıf (TYMM)" : g + ". Sınıf";
+          return '<button type="button" class="seg-btn ' + (state.selectedGrade === g ? 'active' : '') + '" data-action="curr-grade" data-val="' + g + '">' + lbl + '</button>';
+        }).join("") + '</div>';
+
+        var summary = '<div class="card">' +
+          '<div class="flex-between">' +
+            '<div><div class="text-xs font-extrabold">' + state.selectedGrade + '. Sınıf Matematik İlerlemesi</div>' +
+            '<div class="text-xxs text-sub mt-1">' + doneCount + ' / 36 hafta işlendi (%' + pct + ')</div></div>' +
+            '<div class="segmented-2" style="width:11rem;">' +
+              '<button type="button" class="seg-btn ' + (state.curriculumViewMode === "weekly" ? 'active' : '') + '" style="padding:0.35rem; font-size:0.7rem;" data-action="curr-view" data-val="weekly">Haftalık Kart</button>' +
+              '<button type="button" class="seg-btn ' + (state.curriculumViewMode === "all" ? 'active' : '') + '" style="padding:0.35rem; font-size:0.7rem;" data-action="curr-view" data-val="all">Tüm Yıl (36)</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="progress-track" style="margin-bottom:0;"><div style="width:' + pct + '%; background:var(--done); height:100%;"></div></div>' +
+        '</div>';
+
+        function renderWeekCard(entry) {
+          var isCur = entry.w === currentWeek;
+          var outs = entry.outcomes.map(function (o, idx) {
+            return '<li class="outcome-item"><span class="outcome-bullet">' + (idx + 1) + '</span><span>' + esc(o) + '</span></li>';
+          }).join("");
+          return '<div class="card">' +
+            '<div class="flex-between" style="align-items:flex-start;">' +
+              '<div class="flex-wrap">' +
+                '<span class="badge" style="background:var(--primary-soft); color:var(--primary);">' + entry.grade + '. Sınıf • ' + entry.w + '. Hafta</span>' +
+                '<span class="badge" style="background:var(--bg-muted);">' + esc(entry.term) + '</span>' +
+                '<span class="badge" style="background:var(--partial-soft); color:var(--partial);">📅 ' + esc(entry.range) + '</span>' +
+                (isCur ? '<span class="badge" style="background:var(--done-soft); color:var(--done);">Bu Hafta</span>' : '') +
+              '</div>' +
+              '<button type="button" class="btn btn-soft btn-icon" title="Kazanımı Düzenle" data-action="curr-edit" data-grade="' + entry.grade + '" data-week="' + entry.w + '">✎</button>' +
+            '</div>' +
+            '<div class="font-extrabold mt-2" style="font-size:1rem;">' + esc(entry.unit) + '</div>' +
+            '<ul class="outcome-list">' + outs + '</ul>' +
+            '<div class="mt-3">' +
+              '<input type="text" class="form-control" style="padding:0.5rem 0.6875rem; font-size:0.78125rem;" value="' + esc(entry.note) + '" placeholder="Sınıf defteri / öğretmen notu..." data-input-action="curr-note" data-grade="' + entry.grade + '" data-week="' + entry.w + '" />' +
+            '</div>' +
+            '<div class="card-actions-3">' +
+              '<button type="button" class="btn ' + (entry.completed ? 'btn-green' : 'btn-green-soft') + '" style="font-size:0.71875rem; padding:0.55rem 0.3rem;" data-action="curr-toggle-done" data-grade="' + entry.grade + '" data-week="' + entry.w + '">' + (entry.completed ? "✓ İşlendi" : "○ İşlendi") + '</button>' +
+              '<button type="button" class="btn btn-soft" style="font-size:0.71875rem; padding:0.55rem 0.3rem;" data-action="curr-copy" data-grade="' + entry.grade + '" data-week="' + entry.w + '">📋 Deftere Kopyala</button>' +
+              '<button type="button" class="btn btn-purple-soft" style="font-size:0.71875rem; padding:0.55rem 0.3rem;" data-action="curr-assign" data-grade="' + entry.grade + '" data-week="' + entry.w + '">+ Ödev Ver</button>' +
+            '</div>' +
+          '</div>';
+        }
+
+        if (state.curriculumViewMode === "weekly") {
+          var w = state.selectedWeek;
+          var chips = '<div class="pill-scroll">';
+          for (var i = 1; i <= 36; i++) {
+            var done = state.curriculumProgress[state.selectedGrade + "_" + i] && state.curriculumProgress[state.selectedGrade + "_" + i].completed;
+            chips += '<button type="button" class="week-chip ' + (done ? 'done-mark ' : '') + (i === currentWeek ? 'current-mark ' : '') + (i === w ? 'active' : '') + '" data-action="curr-week" data-val="' + i + '">' + i + '.H' + (done ? "✓" : "") + '</button>';
+          }
+          chips += '</div>';
+          var nav = '<div class="flex-between">' +
+            '<button type="button" class="btn btn-gray" style="padding:0.45rem 0.7rem; font-size:0.75rem;" data-action="curr-week" data-val="' + (w - 1) + '"' + (w <= 1 ? ' disabled' : '') + '>◀ Önceki</button>' +
+            '<span class="text-xs font-extrabold text-sub">' + w + ' / 36. Hafta</span>' +
+            '<button type="button" class="btn btn-gray" style="padding:0.45rem 0.7rem; font-size:0.75rem;" data-action="curr-week" data-val="' + (w + 1) + '"' + (w >= 36 ? ' disabled' : '') + '>Sonraki ▶</button>' +
+          '</div>';
+          return gradeTabs + summary + chips + nav + renderWeekCard(getWeekEntry(state.selectedGrade, w));
+        }
+
+        var searchHtml = '<div class="card" style="padding:0.6875rem;">' +
+          '<input type="search" id="curr-search" class="form-control" style="padding:0.5rem 0.75rem; font-size:0.8125rem;" value="' + esc(state.curriculumSearch) + '" placeholder="Ünite, kazanım kodu veya hafta ara..." data-input-action="curr-search" />' +
+        '</div>';
+        var q = state.curriculumSearch.trim().toLocaleLowerCase("tr");
+        var cards = "";
+        for (var j = 1; j <= 36; j++) {
+          var e = getWeekEntry(state.selectedGrade, j);
+          if (!q || (e.w + ". hafta " + e.unit + " " + e.outcomes.join(" ")).toLocaleLowerCase("tr").includes(q)) {
+            cards += renderWeekCard(e);
+          }
+        }
+        return gradeTabs + summary + searchHtml + (cards || '<div class="card text-xs text-sub" style="text-align:center;">Eşleşen kazanım bulunamadı.</div>');
+      }
+
+      function renderReportsTab() {
+        var opts = '<option value="all"' + (state.reportClassFilter === "all" ? ' selected' : '') + '>Tüm Sınıflar Genel Özeti</option>' +
+          state.classes.map(function (c) {
+            return '<option value="' + c.id + '"' + (state.reportClassFilter === c.id ? ' selected' : '') + '>' + esc(c.name) + ' Sınıfı</option>';
+          }).join("");
+        var asgs = state.reportClassFilter === "all" ? state.assignments : state.assignments.filter(function (a) { return a.classId === state.reportClassFilter; });
+        var tot = { done: 0, late: 0, partial: 0, missed: 0, absent: 0 };
+        asgs.forEach(function (a) {
+          var s = getAssignmentStats(a);
+          tot.done += s.done; tot.late += s.late; tot.partial += s.partial; tot.missed += s.missed; tot.absent += s.absent;
+        });
+
+        var boxes = STATUS_LIST.map(function (s) {
+          return '<div style="background:' + s.softBg + '; color:' + s.color + '; border-radius:0.75rem; padding:0.5rem 0.2rem; text-align:center;">' +
+            '<div style="font-size:1rem; font-weight:800;">' + tot[s.key] + '</div><div style="font-size:0.65rem; font-weight:700;">' + s.label + '</div>' +
+          '</div>';
+        }).join("");
+
+        var filteredStus = state.reportClassFilter === "all" ? state.students : state.students.filter(function (s) { return s.classId === state.reportClassFilter; });
+        var stuPerfHtml = filteredStus.length > 0
+          ? '<div class="card-flush">' +
+              '<div style="padding:0.625rem 0.875rem; background:var(--bg-soft); border-bottom:1px solid var(--border);"><span class="text-xs font-extrabold">Öğrenci Bazlı Performans Tablosu</span></div>' +
+              filteredStus.map(function (s) {
+                var cls = state.classes.find(function (c) { return c.id === s.classId; });
+                var st = getStudentStats(s.id, s.classId);
+                return '<div class="student-row">' +
+                  '<div class="min-w-0"><div class="text-xs font-bold truncate">' + (s.number ? "[" + esc(s.number) + "] " : "") + esc(s.name) + '</div>' +
+                  '<div class="text-xxs text-sub">' + esc(cls ? cls.name : "") + ' • ' + st.total + ' ödev</div></div>' +
+                  '<div class="flex-wrap text-xxs font-bold">' +
+                    '<span style="color:var(--done);">Y:' + st.done + '</span> <span style="color:var(--late);">G:' + st.late + '</span> <span style="color:var(--partial);">E:' + st.partial + '</span> <span style="color:var(--missed);">Ym:' + st.missed + '</span> <span style="color:var(--absent);">Gl:' + st.absent + '</span>' +
+                  '</div></div>';
+              }).join("") +
+            '</div>'
+          : "";
+
+        return '<div class="card">' +
+          '<div class="font-bold" style="font-size:1rem;">Ödev Performans Analizi</div>' +
+          '<div class="mt-2"><select class="form-control" data-change-action="rep-filter">' + opts + '</select></div>' +
+          '<div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:0.35rem; margin-top:0.75rem;">' + boxes + '</div>' +
+          '<button type="button" class="btn btn-soft mt-3" style="width:100%;" data-action="rep-copy">📋 Özet Raporu Kopyala</button>' +
+        '</div>' + stuPerfHtml +
+        '<div class="card-flush">' +
+          '<div class="student-row" style="cursor:pointer;" data-action="export-csv"><span class="text-sm font-bold" style="color:var(--done);">📊 Excel / CSV Raporu İndir</span><span>↓</span></div>' +
+          '<div class="student-row" style="cursor:pointer;" data-action="export-json"><span class="text-sm font-bold" style="color:var(--primary);">💾 Tam Yedek İndir (.json)</span><span>↓</span></div>' +
+          '<div class="student-row" style="cursor:pointer;" data-action="open-import"><span class="text-sm font-bold" style="color:var(--partial);">📥 Dışarıdan JSON Yükle / Yapıştır</span><span>↑</span></div>' +
+        '</div>';
+      }
+
+      function renderSettingsTab() {
+        var s = state.settings;
+        var sc = Number(s.fontScale) || 90;
+        var presets = [{ v: 80, l: "Çok Küçük" }, { v: 90, l: "Küçük" }, { v: 100, l: "Normal" }, { v: 110, l: "Büyük" }];
+        var pBtns = presets.map(function (p) {
+          return '<button type="button" class="seg-btn ' + (sc === p.v ? 'active' : '') + '" data-action="set-font" data-val="' + p.v + '">' + p.l + ' (%' + p.v + ')</button>';
+        }).join("");
+
+        return '<div class="card">' +
+          '<div class="flex-between"><div class="font-extrabold">Aa Yazı Boyutu</div><span class="badge" style="background:var(--primary-soft); color:var(--primary);">%' + sc + '</span></div>' +
+          '<div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.75rem;">' +
+            '<button type="button" class="btn btn-gray" data-action="set-font" data-val="' + (sc - 5) + '">A-</button>' +
+            '<input type="range" class="font-range" min="80" max="115" step="5" value="' + sc + '" data-input-action="set-font-range" />' +
+            '<button type="button" class="btn btn-gray" data-action="set-font" data-val="' + (sc + 5) + '">A+</button>' +
+          '</div>' +
+          '<div class="segmented-4 mt-2">' + pBtns + '</div>' +
+          '<div class="mt-2" style="padding:0.625rem; border-radius:0.75rem; background:var(--bg-soft); border:1px dashed var(--border);">' +
+            '<div class="text-sm font-bold">Önizleme: Ahmet Yılmaz (104)</div><div class="text-xs text-sub">MAT.9.2.5. Denklem Sistemleri Testi</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card-flush">' +
+          '<div class="student-row"><span class="text-sm font-bold">📏 Kompakt Liste Görünümü</span><label class="ios-switch"><input type="checkbox" ' + (s.compactMode ? 'checked' : '') + ' data-change-action="set-bool" data-key="compactMode" /><span class="ios-slider"></span></label></div>' +
+          '<div class="student-row"><span class="text-sm font-bold">🌙 Karanlık Mod (Gece Teması)</span><label class="ios-switch"><input type="checkbox" ' + (s.darkMode ? 'checked' : '') + ' data-change-action="set-bool" data-key="darkMode" /><span class="ios-slider"></span></label></div>' +
+          '<div class="student-row"><span class="text-sm font-bold">📳 Dokunma Titreşimi (Haptic)</span><label class="ios-switch"><input type="checkbox" ' + (s.hapticFeedback ? 'checked' : '') + ' data-change-action="set-bool" data-key="hapticFeedback" /><span class="ios-slider"></span></label></div>' +
+          '<div class="student-row"><span class="text-sm font-bold">🔔 Yeni Ödevde Otomatik .ics İndir</span><label class="ios-switch"><input type="checkbox" ' + (s.autoDownloadICS ? 'checked' : '') + ' data-change-action="set-bool" data-key="autoDownloadICS" /><span class="ios-slider"></span></label></div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="form-row-2">' +
+            '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Varsayılan Sabah Saati</label><input type="time" class="form-control" value="' + esc(s.defaultNotifyTime) + '" data-change-action="set-val" data-key="defaultNotifyTime" /></div>' +
+            '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Varsayılan Teslim Süresi</label><select class="form-control" data-change-action="set-num" data-key="defaultDueOffsetDays">' +
+              '<option value="1"' + (Number(s.defaultDueOffsetDays) === 1 ? ' selected' : '') + '>Yarın (+1 Gün)</option>' +
+              '<option value="2"' + (Number(s.defaultDueOffsetDays) === 2 ? ' selected' : '') + '>2 Gün Sonra</option>' +
+              '<option value="3"' + (Number(s.defaultDueOffsetDays) === 3 ? ' selected' : '') + '>3 Gün Sonra</option>' +
+              '<option value="7"' + (Number(s.defaultDueOffsetDays) === 7 ? ' selected' : '') + '>1 Hafta Sonra</option>' +
+            '</select></div>' +
+          '</div>' +
+          '<div class="form-group"><label class="form-label">Kontrol Ekranı Sıralaması</label><select class="form-control" data-change-action="set-val" data-key="studentSortMode">' +
+            '<option value="number"' + (s.studentSortMode === "number" ? ' selected' : '') + '>Okul Numarasına Göre</option>' +
+            '<option value="name"' + (s.studentSortMode === "name" ? ' selected' : '') + '>Ad Soyada Göre (A-Z)</option>' +
+            '<option value="unchecked_first"' + ((s.studentSortMode === "unchecked_first" || s.studentSortMode === "pending") ? ' selected' : '') + '>Kontrol Edilmeyenler Üstte</option>' +
+          '</select></div>' +
+          '<div class="form-row-2" style="margin-bottom:0;">' +
+            '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Öğretmen İmzası</label><input type="text" class="form-control" value="' + esc(s.teacherSignature) + '" data-input-action="set-val" data-key="teacherSignature" /></div>' +
+            '<div class="form-group" style="margin-bottom:0;"><label class="form-label">1. Hafta Başlangıcı</label><input type="date" class="form-control" value="' + esc(s.schoolStartDate) + '" data-change-action="set-val" data-key="schoolStartDate" /></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="flex-between">' +
+            '<div class="flex-center min-w-0" style="gap:0.65rem;">' +
+              '<img src="' + (state.appIconDataUrl || generateAppIconPNG()) + '" alt="İkon" style="width:3.25rem; height:3.25rem; border-radius:0.75rem;" />' +
+              '<div class="min-w-0"><div class="text-xs font-bold">Öğretmen Asistanı İkonu</div><div class="text-xxs text-sub">Safari &gt; Paylaş &gt; Ana Ekrana Ekle</div></div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-soft" style="font-size:0.72rem;" data-action="dl-icon">PNG İndir</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card-flush">' +
+          '<div class="student-row" style="cursor:pointer;" data-action="open-import"><span class="text-sm font-bold" style="color:var(--primary);">📥 Dışarıdan JSON Verisi İçe Aktar</span><span>↑</span></div>' +
+          '<div class="student-row" style="cursor:pointer;" data-action="export-json"><span class="text-sm font-bold" style="color:var(--done);">💾 Tam Yedek İndir (.json)</span><span>↓</span></div>' +
+          '<div class="student-row" style="cursor:pointer;" data-action="confirm-clear"><span class="text-sm font-bold" style="color:var(--missed);">🗑 Tüm Verileri Temizle (Sıfırla)</span></div>' +
+        '</div>';
+      }
+
+      /* 11. MODALLAR */
+      function openModal(html) {
+        var sheet = document.getElementById("modal-sheet");
+        var bd = document.getElementById("modal-backdrop");
+        if (!sheet || !bd) return;
+        sheet.innerHTML = html;
+        bd.classList.add("is-open");
+      }
+
+      function closeModal() {
+        var bd = document.getElementById("modal-backdrop");
+        if (bd) bd.classList.remove("is-open");
+      }
+
+      function openScheduleModal(editId, defDay, defType) {
+        var isEdit = Boolean(editId);
+        var it = isEdit ? state.scheduleItems.find(function (s) { return s.id === editId; }) : null;
+        var dVal = isEdit && it ? it.day : (defDay || state.selectedScheduleDay || "mon");
+        var tVal = isEdit && it ? it.type : (defType || ((dVal === "sat" || dVal === "sun") ? "private" : "school"));
+        var dayOpts = WEEK_DAYS.map(function (d) {
+          return '<option value="' + d.key + '"' + (d.key === dVal ? ' selected' : '') + '>' + d.full + '</option>';
+        }).join("");
+
+        var hasClasses = state.classes.length > 0;
+        var matchedClassId = "";
+        if (isEdit && it && it.type === "school") {
+          if (it.classId && state.classes.some(function (c) { return c.id === it.classId; })) matchedClassId = it.classId;
+          else if (it.title) {
+            var byName = state.classes.find(function (c) { return c.name.trim().toLocaleLowerCase("tr") === it.title.trim().toLocaleLowerCase("tr"); });
+            if (byName) matchedClassId = byName.id;
+          }
+        }
+        if (!matchedClassId && hasClasses) {
+          matchedClassId = (state.selectedClassId && state.classes.some(function (c) { return c.id === state.selectedClassId; })) ? state.selectedClassId : state.classes[0].id;
+        }
+
+        var classSelectOpts = hasClasses
+          ? state.classes.map(function (c) {
+              var cnt = state.students.filter(function (s) { return s.classId === c.id; }).length;
+              return '<option value="' + c.id + '"' + (c.id === matchedClassId ? ' selected' : '') + '>' + esc(c.name) + ' (' + cnt + ' öğrenci)</option>';
+            }).join("")
+          : '<option value="">-- Kayıtlı sınıf yok (+ Sınıf Ekle ile oluşturun) --</option>';
+
+        var classChips = hasClasses
+          ? '<div class="class-chip-grid">' + state.classes.map(function (c) {
+              var cc = getClassColor(c.color);
+              var sel = c.id === matchedClassId;
+              return '<button type="button" class="class-pick-chip ' + (sel ? 'selected' : '') + '" data-action="sch-pick-cls" data-id="' + c.id + '">' +
+                '<span style="width:0.5rem; height:0.5rem; border-radius:50%; background:' + (sel ? '#FFFFFF' : cc.hex) + ';"></span><span>' + esc(c.name) + '</span>' +
+              '</button>';
+            }).join("") + '</div>'
+          : '';
+
+        var stuChips = state.students.length > 0
+          ? '<div class="class-chip-grid">' + state.students.slice(0, 12).map(function (st) {
+              return '<button type="button" class="class-pick-chip" data-action="sch-pick-stu" data-name="' + esc(st.name) + '"><span>' + esc(st.name) + '</span></button>';
+            }).join("") + '</div>'
+          : '';
+
+        var periodList = ["1. Ders", "2. Ders", "3. Ders", "4. Ders", "5. Ders", "6. Ders", "7. Ders", "8. Ders", "9. Ders", "10. Ders"];
+        var rawPeriod = isEdit && it && it.period ? it.period.trim() : "1. Ders";
+        var currentPeriod = periodList.indexOf(rawPeriod) > -1 ? rawPeriod : "1. Ders";
+        var periodOpts = periodList.map(function (p) {
+          return '<option value="' + p + '"' + (p === currentPeriod ? ' selected' : '') + '>' + p + '</option>';
+        }).join("");
+        var periodChips = '<div class="class-chip-grid">' + periodList.map(function (p) {
+          var sel = p === currentPeriod;
+          return '<button type="button" class="class-pick-chip ' + (sel ? 'selected' : '') + '" data-action="sch-pick-period" data-val="' + p + '"><span>' + p + '</span></button>';
+        }).join("") + '</div>';
+
+        openModal(
+          '<div class="modal-header"><span class="font-extrabold">' + (isEdit ? "Dersi Düzenle" : "Yeni Ders / Özel Ders") + '</span><button type="button" class="btn btn-gray btn-icon" data-action="close-modal">✕</button></div>' +
+          '<div class="modal-body">' +
+            '<div class="form-row-2">' +
+              '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Tür</label><select id="m-sch-type" class="form-control" data-change-action="sch-type-change"><option value="school"' + (tVal === "school" ? ' selected' : '') + '>🏫 Okul Dersi</option><option value="private"' + (tVal === "private" ? ' selected' : '') + '>🎓 Özel Ders</option></select></div>' +
+              '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Gün</label><select id="m-sch-day" class="form-control">' + dayOpts + '</select></div>' +
+            '</div>' +
+            '<div id="m-sch-class-wrap" class="form-group ' + (tVal === "school" ? '' : 'hidden') + '">' +
+              '<div class="flex-between">' +
+                '<label class="form-label" style="margin:0;">Kayıtlı Sınıf Seçin *</label>' +
+                '<button type="button" class="btn btn-soft" style="padding:0.2rem 0.5rem; font-size:0.6875rem;" data-action="sch-quick-cls" data-edit="' + (isEdit ? editId : '') + '">+ Sınıf Ekle</button>' +
+              '</div>' +
+              '<select id="m-sch-class-select" class="form-control" data-change-action="sch-cls-select">' + classSelectOpts + '</select>' +
+              classChips +
+              (!hasClasses ? '<div class="mt-2"><button type="button" class="btn btn-soft" style="font-size:0.71875rem; padding:0.35rem 0.6rem;" data-action="open-import">📥 JSON Yedeği Yükle</button></div>' : '') +
+            '</div>' +
+            '<div id="m-sch-private-wrap" class="form-group ' + (tVal === "private" ? '' : 'hidden') + '">' +
+              '<label class="form-label">Öğrenci / Özel Ders Grubu *</label>' +
+              '<input id="m-sch-title" type="text" class="form-control" value="' + esc(isEdit && it && it.type === "private" ? it.title : "") + '" placeholder="Örn: Ahmet Yılmaz (AYT)" />' +
+              stuChips +
+            '</div>' +
+            '<div class="form-row-2">' +
+              '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Başlangıç</label><input id="m-sch-start" type="time" class="form-control" value="' + esc(isEdit && it ? it.startTime : (tVal === "private" ? "17:30" : "08:30")) + '" /></div>' +
+              '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Bitiş</label><input id="m-sch-end" type="time" class="form-control" value="' + esc(isEdit && it ? it.endTime : (tVal === "private" ? "19:00" : "09:10")) + '" /></div>' +
+            '</div>' +
+            '<div class="form-group">' +
+              '<label class="form-label">Ders Saati / Dilim</label>' +
+              '<select id="m-sch-period" class="form-control" data-change-action="sch-period-select">' + periodOpts + '</select>' +
+              periodChips +
+            '</div>' +
+            '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Not</label><input id="m-sch-note" type="text" class="form-control" value="' + esc(isEdit && it ? (it.note || "") : "") + '" placeholder="İsteğe bağlı ders notu..." /></div>' +
+          '</div>' +
+          '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-gray" style="flex:1;" data-action="close-modal">Vazgeç</button>' +
+            '<button type="button" class="btn btn-primary" style="flex:2;" data-action="sch-save" data-id="' + (isEdit ? editId : '') + '">Kaydet</button>' +
+          '</div>'
+        );
+      }
+
+      function openQuickClassFromSchedule(retEditId) {
+        var savedDay = document.getElementById("m-sch-day") ? document.getElementById("m-sch-day").value : state.selectedScheduleDay;
+        state.modalColorSelection = CLASS_COLORS[state.classes.length % CLASS_COLORS.length].key;
+        var colorsHtml = '<div class="color-6-grid">' + CLASS_COLORS.map(function (c) {
+          return '<button type="button" class="color-option ' + (c.key === state.modalColorSelection ? 'selected' : '') + '" data-action="pick-color" data-c="' + c.key + '">' +
+            '<span class="color-dot" style="background:' + c.hex + ';"></span><span style="font-size:0.625rem;">' + c.label + '</span></button>';
+        }).join("") + '</div>';
+
+        openModal(
+          '<div class="modal-header"><span class="font-extrabold">Hızlı Sınıf Oluştur</span><button type="button" class="btn btn-gray btn-icon" data-action="sch-back-modal" data-edit="' + retEditId + '" data-day="' + savedDay + '">←</button></div>' +
+          '<div class="modal-body">' +
+            '<div class="form-group"><label class="form-label">Sınıf Adı *</label><input id="m-qcls-name" type="text" class="form-control" placeholder="Örn: 9-A veya 11-FenA" /></div>' +
+            '<div class="form-group"><label class="form-label">Ders / Açıklama</label><input id="m-qcls-note" type="text" class="form-control" value="Matematik" /></div>' +
+            '<div class="form-group"><label class="form-label">Renk Etiketi</label>' + colorsHtml + '</div>' +
+          '</div>' +
+          '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-gray" style="flex:1;" data-action="sch-back-modal" data-edit="' + retEditId + '" data-day="' + savedDay + '">Geri Dön</button>' +
+            '<button type="button" class="btn btn-primary" style="flex:2;" data-action="sch-save-quick-cls" data-edit="' + retEditId + '" data-day="' + savedDay + '">Sınıfı Kaydet &amp; Seç</button>' +
+          '</div>'
+        );
+      }
+
+      function openAssignmentModal(editId, preSubject, preTitle, preDesc) {
+        if (state.classes.length === 0) {
+          showToast("Önce Sınıf sekmesinden bir sınıf oluşturun.", "error");
+          return;
+        }
+        var isEdit = Boolean(editId);
+        var asg = isEdit ? state.assignments.find(function (a) { return a.id === editId; }) : null;
+        var selClsId = isEdit && asg ? asg.classId : state.selectedClassId;
+        var classOpts = state.classes.map(function (c) {
+          return '<option value="' + c.id + '"' + (c.id === selClsId ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+        }).join("");
+        var dueVal = isEdit && asg ? normalizeDateStr(asg.dueDate, 1) : getDateOffsetStr(state.settings.defaultDueOffsetDays || 1);
+        var timeVal = isEdit && asg ? normalizeTimeStr(asg.notifyTime, "07:30") : normalizeTimeStr(state.settings.defaultNotifyTime, "07:30");
+
+        openModal(
+          '<div class="modal-header"><span class="font-extrabold">' + (isEdit ? "Ödevi Düzenle" : "Yeni Ödev Ver") + '</span><button type="button" class="btn btn-gray btn-icon" data-action="close-modal">✕</button></div>' +
+          '<div class="modal-body">' +
+            '<div class="form-row-2">' +
+              '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Sınıf</label><select id="m-asg-class" class="form-control">' + classOpts + '</select></div>' +
+              '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Ders</label><input id="m-asg-subject" type="text" class="form-control" value="' + esc(isEdit && asg ? asg.subject : (preSubject || "Matematik")) + '" /></div>' +
+            '</div>' +
+            '<div class="form-group"><label class="form-label">Ödev Başlığı *</label><input id="m-asg-title" type="text" class="form-control" value="' + esc(isEdit && asg ? asg.title : (preTitle || "")) + '" placeholder="Örn: Test Kitabı Sayfa 30-34" /></div>' +
+            '<div class="form-row-2">' +
+              '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Teslim Tarihi</label><input id="m-asg-due" type="date" class="form-control" value="' + dueVal + '" /></div>' +
+              '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Sabah Bildirimi</label><input id="m-asg-time" type="time" class="form-control" value="' + timeVal + '" /></div>' +
+            '</div>' +
+            '<div class="form-group"><label class="form-label">Açıklama / Not</label><textarea id="m-asg-desc" rows="2" class="form-control">' + esc(isEdit && asg ? (asg.description || "") : (preDesc || "")) + '</textarea></div>' +
+            (!isEdit ? '<label style="display:flex; align-items:center; gap:0.5rem; background:var(--primary-soft); padding:0.625rem; border-radius:0.75rem;"><input id="m-asg-ics" type="checkbox"' + (state.settings.autoDownloadICS ? ' checked' : '') + ' /><span class="text-xs" style="color:var(--primary);">Kaydedince sabah takvim alarmı (.ics) indir</span></label>' : '') +
+          '</div>' +
+          '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-gray" style="flex:1;" data-action="close-modal">Vazgeç</button>' +
+            '<button type="button" class="btn btn-primary" style="flex:2;" data-action="asg-save" data-id="' + (isEdit ? editId : '') + '">' + (isEdit ? "Değişiklikleri Kaydet" : "Ödevi Kaydet") + '</button>' +
+          '</div>'
+        );
+      }
+
+      function openClassModal(editId) {
+        var isEdit = Boolean(editId);
+        var cls = isEdit ? state.classes.find(function (c) { return c.id === editId; }) : null;
+        state.modalColorSelection = isEdit && cls ? mapColorKey(cls.color, 0) : "blue";
+        var colorsHtml = '<div class="color-6-grid">' + CLASS_COLORS.map(function (c) {
+          return '<button type="button" class="color-option ' + (c.key === state.modalColorSelection ? 'selected' : '') + '" data-action="pick-color" data-c="' + c.key + '">' +
+            '<span class="color-dot" style="background:' + c.hex + ';"></span><span style="font-size:0.625rem;">' + c.label + '</span></button>';
+        }).join("") + '</div>';
+
+        openModal(
+          '<div class="modal-header"><span class="font-extrabold">' + (isEdit ? "Sınıfı Düzenle" : "Yeni Sınıf Oluştur") + '</span><button type="button" class="btn btn-gray btn-icon" data-action="close-modal">✕</button></div>' +
+          '<div class="modal-body">' +
+            '<div class="form-group"><label class="form-label">Sınıf Adı *</label><input id="m-cls-name" type="text" class="form-control" value="' + esc(isEdit && cls ? cls.name : "") + '" placeholder="Örn: 9-C veya 12-A" /></div>' +
+            '<div class="form-group"><label class="form-label">Ders / Açıklama</label><input id="m-cls-note" type="text" class="form-control" value="' + esc(isEdit && cls ? (cls.subjectNote || "") : "Matematik") + '" /></div>' +
+            '<div class="form-group"><label class="form-label">Renk Etiketi</label>' + colorsHtml + '</div>' +
+          '</div>' +
+          '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-gray" style="flex:1;" data-action="close-modal">Vazgeç</button>' +
+            '<button type="button" class="btn btn-primary" style="flex:2;" data-action="cls-save" data-id="' + (isEdit ? editId : '') + '">Kaydet</button>' +
+          '</div>'
+        );
+      }
+
+      function openAddStudentsModal(clsId) {
+        openModal(
+          '<div class="modal-header"><span class="font-extrabold">Öğrenci Ekle (Toplu veya Tek)</span><button type="button" class="btn btn-gray btn-icon" data-action="close-modal">✕</button></div>' +
+          '<div class="modal-body">' +
+            '<div class="form-group"><label class="form-label">Her satıra bir öğrenci (Başında numara olabilir)</label>' +
+            '<textarea id="m-stu-bulk" rows="7" class="form-control" placeholder="101 Ali Veli&#10;102 Ayşe Yılmaz&#10;Mehmet Demir"></textarea></div>' +
+          '</div>' +
+          '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-gray" style="flex:1;" data-action="close-modal">Vazgeç</button>' +
+            '<button type="button" class="btn btn-green" style="flex:2;" data-action="stu-save-bulk" data-id="' + clsId + '">Sınıfa Ekle</button>' +
+          '</div>'
+        );
+      }
+
+      function openEditStudentModal(stuId) {
+        var stu = state.students.find(function (s) { return s.id === stuId; });
+        if (!stu) return;
+        var opts = state.classes.map(function (c) {
+          return '<option value="' + c.id + '"' + (c.id === stu.classId ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+        }).join("");
+        openModal(
+          '<div class="modal-header"><span class="font-extrabold">Öğrenci Bilgilerini Düzenle</span><button type="button" class="btn btn-gray btn-icon" data-action="close-modal">✕</button></div>' +
+          '<div class="modal-body">' +
+            '<div class="form-group"><label class="form-label">Ad Soyad *</label><input id="m-estu-name" type="text" class="form-control" value="' + esc(stu.name) + '" /></div>' +
+            '<div class="form-row-2">' +
+              '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Okul No</label><input id="m-estu-num" type="text" class="form-control" value="' + esc(stu.number || "") + '" /></div>' +
+              '<div class="form-group" style="margin-bottom:0;"><label class="form-label">Sınıfı</label><select id="m-estu-cls" class="form-control">' + opts + '</select></div>' +
+            '</div>' +
+            '<div class="form-group"><label class="form-label">Veli Telefonu / Not</label><input id="m-estu-note" type="text" class="form-control" value="' + esc(stu.note || "") + '" /></div>' +
+          '</div>' +
+          '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-gray" style="flex:1;" data-action="close-modal">Vazgeç</button>' +
+            '<button type="button" class="btn btn-primary" style="flex:2;" data-action="stu-save-edit" data-id="' + stu.id + '">Kaydet</button>' +
+          '</div>'
+        );
+      }
+
+      function openEditCurriculumModal(grade, weekNum) {
+        var e = getWeekEntry(grade, weekNum);
+        openModal(
+          '<div class="modal-header"><span class="font-extrabold">' + grade + '. Sınıf ' + weekNum + '. Hafta Kazanımı</span><button type="button" class="btn btn-gray btn-icon" data-action="close-modal">✕</button></div>' +
+          '<div class="modal-body">' +
+            '<div class="form-group"><label class="form-label">Ünite / Tema</label><input id="m-curr-unit" type="text" class="form-control" value="' + esc(e.unit) + '" /></div>' +
+            '<div class="form-group"><label class="form-label">Kazanımlar (Her satıra bir madde)</label><textarea id="m-curr-outs" rows="5" class="form-control">' + esc(e.outcomes.join("\n")) + '</textarea></div>' +
+          '</div>' +
+          '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-gray" style="flex:1;" data-action="close-modal">Vazgeç</button>' +
+            '<button type="button" class="btn btn-primary" style="flex:2;" data-action="curr-save-edit" data-grade="' + grade + '" data-week="' + weekNum + '">Kaydet</button>' +
+          '</div>'
+        );
+      }
+
+      function openImportModal() {
+        openModal(
+          '<div class="modal-header"><span class="font-extrabold">📥 Dışarıdan JSON İçe Aktar</span><button type="button" class="btn btn-gray btn-icon" data-action="close-modal">✕</button></div>' +
+          '<div class="modal-body">' +
+            '<div class="form-group">' +
+              '<label class="form-label">Aktarım Modu</label>' +
+              '<select id="m-imp-mode" class="form-control">' +
+                '<option value="merge" selected>Mevcut Verilere Ekle (Birleştir)</option>' +
+                '<option value="replace">Mevcut Verilerin Üzerine Yaz</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="card" style="background:var(--bg-soft); margin-bottom:0.75rem;">' +
+              '<div class="text-xs font-extrabold">1. Yöntem: Dosyalar Uygulamasından Seç</div>' +
+              '<div class="text-xxs text-sub mt-1">iPhone Dosyalar / iCloud Drive içindeki .json dosyanızı seçin.</div>' +
+              '<label class="btn btn-primary mt-2" style="width:100%; cursor:pointer;">📂 JSON Dosyası Seç<input type="file" id="m-imp-file" style="display:none;" data-change-action="imp-file" /></label>' +
+            '</div>' +
+            '<div class="form-group" style="margin-bottom:0;">' +
+              '<label class="form-label">2. Yöntem: JSON Metnini Doğrudan Yapıştır</label>' +
+              '<textarea id="m-imp-text" rows="5" class="form-control" placeholder="JSON içeriğini buraya yapıştırın..."></textarea>' +
+            '</div>' +
+          '</div>' +
+          '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-gray" style="flex:1;" data-action="close-modal">Vazgeç</button>' +
+            '<button type="button" class="btn btn-green" style="flex:2;" data-action="imp-text">Metni İçe Aktar</button>' +
+          '</div>'
+        );
+      }
+
+      function confirmClearAllData() {
+        openModal(
+          '<div class="modal-header"><span class="font-extrabold" style="color:var(--missed);">Tüm Verileri Temizle</span><button type="button" class="btn btn-gray btn-icon" data-action="close-modal">✕</button></div>' +
+          '<div class="modal-body"><p class="text-sm">Kayıtlı tüm sınıflar, öğrenciler, ödevler ve ders programı silinecek.</p></div>' +
+          '<div class="modal-footer">' +
+            '<button type="button" class="btn btn-gray" style="flex:1;" data-action="close-modal">Vazgeç</button>' +
+            '<button type="button" class="btn btn-danger-soft" style="flex:2; font-weight:700;" data-action="clear-all-now">Evet, Tümünü Sil</button>' +
+          '</div>'
+        );
+      }
+
+      function normalizeDayKey(raw) {
+        if (!raw) return "mon";
+        var s = String(raw).trim().toLocaleLowerCase("tr");
+        if (s === "mon" || s.indexOf("pazartesi") === 0 || s === "pzt" || s === "1") return "mon";
+        if (s === "tue" || s.indexOf("salı") === 0 || s.indexOf("sali") === 0 || s === "sal" || s === "2") return "tue";
+        if (s === "wed" || s.indexOf("çarşamba") === 0 || s.indexOf("carsamba") === 0 || s === "çar" || s === "3") return "wed";
+        if (s === "thu" || s.indexOf("perşembe") === 0 || s.indexOf("persembe") === 0 || s === "per" || s === "4") return "thu";
+        if (s === "fri" || (s.indexOf("cuma") === 0 && s.indexOf("cumartesi") === -1) || s === "cum" || s === "5") return "fri";
+        if (s === "sat" || s.indexOf("cumartesi") === 0 || s === "cmt" || s === "6") return "sat";
+        if (s === "sun" || s.indexOf("pazar") === 0 || s === "paz" || s === "0" || s === "7") return "sun";
+        return "mon";
+      }
+
+      function processImportedJSON(rawText, mode) {
+        if (!rawText || !String(rawText).trim()) {
+          showToast("İçe aktarılacak JSON verisi bulunamadı.", "error");
+          return;
+        }
+        var parsed;
+        try { parsed = JSON.parse(String(rawText).replace(/^\uFEFF/, "").trim()); }
+        catch (e) { showToast("JSON biçimi geçersiz: " + e.message, "error"); return; }
+
+        var data = (parsed && parsed.data && typeof parsed.data === "object") ? parsed.data : parsed;
+        if (!data || typeof data !== "object") { showToast("Geçersiz JSON veri yapısı.", "error"); return; }
+
+        var inClasses = Array.isArray(data.classes) ? data.classes : (Array.isArray(data.siniflar) ? data.siniflar : []);
+        var inStudents = Array.isArray(data.students) ? data.students : (Array.isArray(data.ogrenciler) ? data.ogrenciler : []);
+        var inAssignments = Array.isArray(data.assignments) ? data.assignments : (Array.isArray(data.odevler) ? data.odevler : []);
+        var inSchedule = Array.isArray(data.scheduleItems) ? data.scheduleItems : (Array.isArray(data.dersProgrami) ? data.dersProgrami : []);
+        var inCurr = (data.curriculumProgress && typeof data.curriculumProgress === "object") ? data.curriculumProgress : {};
+
+        if (mode === "replace") {
+          state.classes = []; state.students = []; state.assignments = []; state.scheduleItems = []; state.curriculumProgress = {};
+        }
+
+        var classIdMap = {}, classByName = {}, addedCls = 0, addedStu = 0, addedAsg = 0, addedSch = 0;
+        state.classes.forEach(function (c) { classIdMap[c.id] = c.id; classByName[c.name.trim().toLocaleLowerCase("tr")] = c.id; });
+
+        function ensureClass(rawId, rawName, rawNote, rawColor) {
+          if (rawId && classIdMap[rawId]) return classIdMap[rawId];
+          var cn = rawName ? String(rawName).trim() : "";
+          if (cn) {
+            var k = cn.toLocaleLowerCase("tr");
+            if (classByName[k]) { if (rawId) classIdMap[rawId] = classByName[k]; return classByName[k]; }
+            var nid = (rawId && !state.classes.some(function (c) { return c.id === rawId; })) ? String(rawId) : uid("cls");
+            state.classes.push({ id: nid, name: cn, subjectNote: rawNote ? String(rawNote).trim() : "Matematik", color: mapColorKey(rawColor, state.classes.length) });
+            classIdMap[nid] = nid;
+            if (rawId) classIdMap[rawId] = nid;
+            classByName[k] = nid;
+            addedCls++;
+            return nid;
+          }
+          if (state.classes.length > 0) return state.classes[0].id;
+          var defId = uid("cls");
+          state.classes.push({ id: defId, name: "Genel Sınıf", subjectNote: "Matematik", color: "blue" });
+          addedCls++;
+          return defId;
+        }
+
+        inClasses.forEach(function (c) {
+          if (!c || typeof c !== "object") return;
+          ensureClass(c.id, c.name || c.sinifAdi || c.sinif, c.subjectNote || c.note || "Matematik", c.color);
+        });
+
+        var stuIdMap = {};
+        state.students.forEach(function (s) { stuIdMap[s.id] = s.id; });
+
+        inStudents.forEach(function (s) {
+          if (!s || typeof s !== "object") return;
+          var sName = String(s.name || s.adSoyad || "").trim();
+          if (!sName) return;
+          var tCid = ensureClass(s.classId || s.sinifId, s.className || s.sinif, "Matematik", "blue");
+          var sNum = String(s.number || s.no || "").trim();
+          var ex = state.students.find(function (e) { return (s.id && e.id === s.id) || (e.classId === tCid && e.name.toLocaleLowerCase("tr") === sName.toLocaleLowerCase("tr") && (e.number || "") === sNum); });
+          if (ex) {
+            if (s.id) stuIdMap[s.id] = ex.id;
+          } else {
+            var nSid = (s.id && !state.students.some(function (e) { return e.id === s.id; })) ? String(s.id) : uid("stu");
+            state.students.push({ id: nSid, classId: tCid, name: sName, number: sNum, note: String(s.note || s.not || "").trim() });
+            if (s.id) stuIdMap[s.id] = nSid;
+            addedStu++;
+          }
+        });
+
+        inAssignments.forEach(function (a) {
+          if (!a || typeof a !== "object") return;
+          var aTitle = String(a.title || a.baslik || "").trim();
+          if (!aTitle) return;
+          var tCid = ensureClass(a.classId || a.sinifId, a.className || a.sinif, a.subject || "Matematik", "blue");
+          var mRecs = {};
+          if (a.records && typeof a.records === "object") {
+            Object.keys(a.records).forEach(function (oldSid) {
+              var newSid = stuIdMap[oldSid] || oldSid;
+              if (a.records[oldSid]) mRecs[newSid] = { status: a.records[oldSid].status || null, note: a.records[oldSid].note || "" };
+            });
+          }
+          state.assignments.push({
+            id: (a.id && !state.assignments.some(function (e) { return e.id === a.id; })) ? String(a.id) : uid("asg"),
+            classId: tCid,
+            subject: String(a.subject || "Matematik").trim(),
+            title: aTitle,
+            description: String(a.description || a.aciklama || "").trim(),
+            dueDate: normalizeDateStr(a.dueDate || a.teslimTarihi, 1),
+            notifyTime: normalizeTimeStr(a.notifyTime || a.bildirimSaati, state.settings.defaultNotifyTime || "07:30"),
+            records: mRecs
+          });
+          addedAsg++;
+        });
+
+        inSchedule.forEach(function (sc) {
+          if (!sc || typeof sc !== "object") return;
+          var scTitle = String(sc.title || sc.ders || "").trim();
+          if (!scTitle) return;
+          var isP = String(sc.type || "school").toLocaleLowerCase("tr") === "private";
+          var matchedC = !isP ? state.classes.find(function (c) { return c.id === sc.classId || c.name.trim().toLocaleLowerCase("tr") === scTitle.toLocaleLowerCase("tr"); }) : null;
+          state.scheduleItems.push({
+            id: (sc.id && !state.scheduleItems.some(function (e) { return e.id === sc.id; })) ? String(sc.id) : uid("sch"),
+            type: isP ? "private" : "school",
+            day: normalizeDayKey(sc.day || sc.gun),
+            classId: matchedC ? matchedC.id : (sc.classId || ""),
+            title: matchedC ? matchedC.name : scTitle,
+            startTime: normalizeTimeStr(sc.startTime, "08:30"),
+            endTime: normalizeTimeStr(sc.endTime, "09:10"),
+            period: String(sc.period || "").trim(),
+            location: String(sc.location || "").trim(),
+            subject: String(sc.subject || "Matematik").trim(),
+            note: String(sc.note || "").trim()
+          });
+          addedSch++;
+        });
+
+        Object.keys(inCurr).forEach(function (wk) { state.curriculumProgress[wk] = Object.assign({}, state.curriculumProgress[wk] || {}, inCurr[wk]); });
+        if (mode === "replace" && data.settings && typeof data.settings === "object") {
+          state.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
+          applyVisualSettings();
+        }
+        if (state.classes.length > 0 && !state.classes.some(function (c) { return c.id === state.selectedClassId; })) state.selectedClassId = state.classes[0].id;
+        state.checkingAssignmentId = "";
+        saveState();
+        closeModal();
+        renderApp();
+        var parts = [];
+        if (addedCls) parts.push(addedCls + " sınıf");
+        if (addedStu) parts.push(addedStu + " öğrenci");
+        if (addedAsg) parts.push(addedAsg + " ödev");
+        if (addedSch) parts.push(addedSch + " ders");
+        showToast(parts.length ? "✓ İçe aktarıldı: " + parts.join(", ") : "✓ Veriler güncellendi.", "success");
+      }
+
+      /* 12. ANA RENDER */
+      function renderApp() {
+        var mainEl = document.getElementById("app-main");
+        var titleEl = document.getElementById("header-title");
+        var subEl = document.getElementById("header-subtitle");
+        var actEl = document.getElementById("header-actions");
+        if (!mainEl) return;
+
+        document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.remove("active"); });
+        var navBtn = document.getElementById("nav-" + state.activeTab);
+        if (navBtn) navBtn.classList.add("active");
+
+        if (state.activeTab === "schedule") {
+          subEl.textContent = "Öğretmen Asistanı • Takvim";
+          titleEl.textContent = "Ders Programı";
+          actEl.innerHTML = '<button type="button" class="btn btn-primary btn-pill" data-action="sch-add">+ Ders Ekle</button>';
+          mainEl.innerHTML = renderScheduleTab();
+        } else if (state.activeTab === "assignments") {
+          if (state.checkingAssignmentId) {
+            subEl.textContent = "Öğretmen Asistanı • Kontrol";
+            titleEl.textContent = "Ödev Kontrol";
+            actEl.innerHTML = "";
+            mainEl.innerHTML = renderCheckView(state.checkingAssignmentId);
+          } else {
+            subEl.textContent = "Öğretmen Asistanı • Ödevler";
+            titleEl.textContent = "Ödevler";
+            actEl.innerHTML = '<button type="button" class="btn btn-primary btn-pill" data-action="asg-new">+ Yeni Ödev</button>';
+            mainEl.innerHTML = renderAssignmentsTab();
+          }
+        } else if (state.activeTab === "classes") {
+          subEl.textContent = "Öğretmen Asistanı • Sınıflar";
+          titleEl.textContent = "Sınıflar";
+          actEl.innerHTML = '<button type="button" class="btn btn-primary btn-pill" data-action="cls-new">+ Yeni Sınıf</button>';
+          mainEl.innerHTML = renderClassesTab();
+        } else if (state.activeTab === "curriculum") {
+          subEl.textContent = "Öğretmen Asistanı • Müfredat";
+          titleEl.textContent = "Kazanımlar";
+          actEl.innerHTML = '<button type="button" class="btn btn-soft btn-pill" data-action="curr-goto-now">📍 Bu Hafta</button>';
+          mainEl.innerHTML = renderCurriculumTab();
+        } else if (state.activeTab === "reports") {
+          subEl.textContent = "Öğretmen Asistanı • Analiz";
+          titleEl.textContent = "Rapor & Yedek";
+          actEl.innerHTML = "";
+          mainEl.innerHTML = renderReportsTab();
+        } else if (state.activeTab === "settings") {
+          subEl.textContent = "Öğretmen Asistanı • Tercihler";
+          titleEl.textContent = "Ayarlar";
+          actEl.innerHTML = "";
+          mainEl.innerHTML = renderSettingsTab();
+        }
+      }
+
+      /* 13. MERKEZİ EVENT DELEGATION (CLICK / CHANGE / INPUT) */
+      document.addEventListener("click", function (ev) {
+        var target = ev.target.closest("[data-action]");
+        if (!target) return;
+        var act = target.getAttribute("data-action");
+
+        if (act === "close-backdrop") {
+          if (ev.target === document.getElementById("modal-backdrop")) closeModal();
+          return;
+        }
+        if (act === "close-modal") { closeModal(); return; }
+
+        if (act === "tab") {
+          triggerHaptic(10);
+          var t = target.getAttribute("data-tab");
+          if (t === "assignments") state.checkingAssignmentId = "";
+          state.activeTab = t;
+          renderApp();
+          return;
+        }
+
+        if (act === "pick-color") {
+          var c = target.getAttribute("data-c");
+          state.modalColorSelection = c;
+          document.querySelectorAll(".color-option").forEach(function (b) {
+            b.classList.toggle("selected", b.getAttribute("data-c") === c);
+          });
+          return;
+        }
+
+        /* Program Aksiyonları */
+        if (act === "sch-day") { state.selectedScheduleDay = target.getAttribute("data-day"); renderApp(); return; }
+        if (act === "sch-filter") { state.scheduleTypeFilter = target.getAttribute("data-val"); renderApp(); return; }
+        if (act === "sch-view") { state.scheduleViewMode = target.getAttribute("data-val"); renderApp(); return; }
+        if (act === "sch-add") { openScheduleModal("", target.getAttribute("data-day") || state.selectedScheduleDay, target.getAttribute("data-type") || ""); return; }
+        if (act === "sch-edit") { openScheduleModal(target.getAttribute("data-id")); return; }
+        if (act === "sch-del") {
+          var delId = target.getAttribute("data-id");
+          state.scheduleItems = state.scheduleItems.filter(function (s) { return s.id !== delId; });
+          saveState(); renderApp(); showToast("Ders silindi.");
+          return;
+        }
+        if (act === "sch-ics") { downloadScheduleICS(target.getAttribute("data-id")); return; }
+        if (act === "sch-assign") {
+          state.selectedClassId = target.getAttribute("data-cls");
+          openAssignmentModal("", target.getAttribute("data-subj") || "Matematik", "", "");
+          return;
+        }
+        if (act === "sch-pick-cls") {
+          triggerHaptic(10);
+          var cid = target.getAttribute("data-id");
+          var sel = document.getElementById("m-sch-class-select");
+          if (sel) sel.value = cid;
+          document.querySelectorAll(".class-pick-chip[data-action='sch-pick-cls']").forEach(function (b) {
+            var active = b.getAttribute("data-id") === cid;
+            b.classList.toggle("selected", active);
+            var dot = b.querySelector("span");
+            var cls = state.classes.find(function (x) { return x.id === b.getAttribute("data-id"); });
+            if (dot && cls) dot.style.background = active ? "#FFFFFF" : getClassColor(cls.color).hex;
+          });
+          return;
+        }
+        if (act === "sch-pick-stu") {
+          triggerHaptic(10);
+          var inp = document.getElementById("m-sch-title");
+          if (inp) inp.value = target.getAttribute("data-name") || "";
+          return;
+        }
+        if (act === "sch-pick-period") {
+          triggerHaptic(10);
+          var pVal = target.getAttribute("data-val") || "1. Ders";
+          var pSel = document.getElementById("m-sch-period");
+          if (pSel) pSel.value = pVal;
+          document.querySelectorAll(".class-pick-chip[data-action='sch-pick-period']").forEach(function (b) {
+            b.classList.toggle("selected", b.getAttribute("data-val") === pVal);
+          });
+          return;
+        }
+        if (act === "sch-quick-cls") { openQuickClassFromSchedule(target.getAttribute("data-edit") || ""); return; }
+        if (act === "sch-back-modal") { openScheduleModal(target.getAttribute("data-edit") || "", target.getAttribute("data-day") || "mon", "school"); return; }
+        if (act === "sch-save-quick-cls") {
+          var qName = document.getElementById("m-qcls-name").value.trim();
+          if (!qName) { showToast("Sınıf adını yazın.", "error"); return; }
+          var qNote = document.getElementById("m-qcls-note").value.trim();
+          var newCid = uid("cls");
+          state.classes.push({ id: newCid, name: qName, subjectNote: qNote || "Matematik", color: state.modalColorSelection });
+          state.selectedClassId = newCid;
+          saveState();
+          showToast("✓ " + qName + " sınıfı eklendi", "success");
+          openScheduleModal(target.getAttribute("data-edit") || "", target.getAttribute("data-day") || "mon", "school");
+          return;
+        }
+        if (act === "sch-save") {
+          var eId = target.getAttribute("data-id");
+          var prevItem = eId ? state.scheduleItems.find(function (s) { return s.id === eId; }) : null;
+          var tVal = document.getElementById("m-sch-type").value;
+          var sClsId = "", sTitle = "";
+          if (tVal === "school") {
+            sClsId = document.getElementById("m-sch-class-select").value;
+            var mCls = state.classes.find(function (c) { return c.id === sClsId; });
+            if (!mCls) { showToast("Lütfen kayıtlı bir sınıf seçin veya '+ Sınıf Ekle' ile oluşturun.", "error"); return; }
+            sTitle = mCls.name;
+          } else {
+            sTitle = document.getElementById("m-sch-title").value.trim();
+            if (!sTitle) { showToast("Lütfen öğrenci veya grup adını yazın.", "error"); return; }
+          }
+          var obj = {
+            id: eId || uid("sch"),
+            type: tVal,
+            day: document.getElementById("m-sch-day").value,
+            classId: sClsId,
+            title: sTitle,
+            startTime: normalizeTimeStr(document.getElementById("m-sch-start").value, "08:30"),
+            endTime: normalizeTimeStr(document.getElementById("m-sch-end").value, "09:10"),
+            period: document.getElementById("m-sch-period").value.trim(),
+            location: "",
+            subject: (prevItem && prevItem.subject) ? prevItem.subject : "Matematik",
+            note: document.getElementById("m-sch-note").value.trim()
+          };
+          if (eId) {
+            var idx = state.scheduleItems.findIndex(function (s) { return s.id === eId; });
+            if (idx > -1) state.scheduleItems[idx] = obj;
+          } else {
+            state.scheduleItems.push(obj);
+          }
+          state.selectedScheduleDay = obj.day;
+          saveState(); closeModal(); renderApp(); triggerHaptic(15);
+          showToast("✓ Ders programına kaydedildi", "success");
+          return;
+        }
+
+        /* Ödev & Kontrol Aksiyonları */
+        if (act === "asg-subtab") { state.assignmentSubTab = target.getAttribute("data-val"); renderApp(); return; }
+        if (act === "asg-filter") { state.assignmentClassFilter = target.getAttribute("data-val"); renderApp(); return; }
+        if (act === "asg-new") { openAssignmentModal(""); return; }
+        if (act === "asg-edit") { openAssignmentModal(target.getAttribute("data-id")); return; }
+        if (act === "asg-del") {
+          var aDelId = target.getAttribute("data-id");
+          state.assignments = state.assignments.filter(function (a) { return a.id !== aDelId; });
+          if (state.checkingAssignmentId === aDelId) state.checkingAssignmentId = "";
+          saveState(); renderApp(); showToast("Ödev silindi.");
+          return;
+        }
+        if (act === "asg-ics") {
+          if (downloadICSReminder(target.getAttribute("data-id"))) showToast("Sabah alarmı (.ics) indirildi!", "success");
+          else showToast("Takvim dosyası indirilemedi.", "error");
+          return;
+        }
+        if (act === "asg-open-check") {
+          state.checkingAssignmentId = target.getAttribute("data-id");
+          state.checkSearch = "";
+          state.activeTab = "assignments";
+          renderApp();
+          return;
+        }
+        if (act === "asg-back") {
+          state.checkingAssignmentId = "";
+          state.checkSearch = "";
+          state.activeTab = "assignments";
+          renderApp();
+          return;
+        }
+        if (act === "asg-save") {
+          var editAsgId = target.getAttribute("data-id");
+          var titleEl = document.getElementById("m-asg-title");
+          var titleVal = titleEl ? titleEl.value.trim() : "";
+          if (!titleVal) { showToast("Lütfen ödev başlığını yazın.", "error"); if (titleEl) titleEl.focus(); return; }
+          var clsId = document.getElementById("m-asg-class").value || state.classes[0].id;
+          var subj = document.getElementById("m-asg-subject").value.trim() || "Matematik";
+          var due = normalizeDateStr(document.getElementById("m-asg-due").value, state.settings.defaultDueOffsetDays || 1);
+          var nTime = normalizeTimeStr(document.getElementById("m-asg-time").value, state.settings.defaultNotifyTime || "07:30");
+          var desc = document.getElementById("m-asg-desc").value.trim();
+
+          if (editAsgId) {
+            var exAsg = state.assignments.find(function (a) { return a.id === editAsgId; });
+            if (exAsg) { exAsg.classId = clsId; exAsg.subject = subj; exAsg.title = titleVal; exAsg.dueDate = due; exAsg.notifyTime = nTime; exAsg.description = desc; }
+            saveState(); closeModal(); renderApp(); showToast("✓ Ödev güncellendi", "success");
+            return;
+          }
+          var newAid = uid("asg");
+          var wantIcs = Boolean(document.getElementById("m-asg-ics") && document.getElementById("m-asg-ics").checked);
+          state.assignments.unshift({ id: newAid, classId: clsId, subject: subj, title: titleVal, dueDate: due, notifyTime: nTime, description: desc, records: {} });
+          state.selectedClassId = clsId;
+          state.checkingAssignmentId = "";
+          state.assignmentSubTab = "unchecked";
+          state.activeTab = "assignments";
+          saveState(); closeModal(); renderApp(); triggerHaptic(18);
+          showToast("✓ Ödev kaydedildi", "success");
+          if (wantIcs) setTimeout(function () { downloadICSReminder(newAid); }, 250);
+          return;
+        }
+        if (act === "chk-status") {
+          triggerHaptic(12);
+          var asg = state.assignments.find(function (a) { return a.id === target.getAttribute("data-asg"); });
+          if (!asg) return;
+          var stuId = target.getAttribute("data-stu");
+          var stKey = target.getAttribute("data-st");
+          var wasDone = isAssignmentFullyChecked(asg);
+          if (!asg.records) asg.records = {};
+          var rec = asg.records[stuId] || { status: null, note: "" };
+          rec.status = rec.status === stKey ? null : stKey;
+          asg.records[stuId] = rec;
+          saveState();
+          if (!wasDone && isAssignmentFullyChecked(asg)) {
+            state.assignmentSubTab = "checked";
+            showToast('Tüm öğrenciler kontrol edildi! Ödev "Kontrol Edilenler" sekmesine taşındı.', "success");
+          }
+          renderApp();
+          return;
+        }
+        if (act === "chk-toggle-note") {
+          var box = document.getElementById("note-box-" + target.getAttribute("data-stu"));
+          if (box) box.classList.toggle("hidden");
+          return;
+        }
+        if (act === "chk-all-done") {
+          triggerHaptic(18);
+          var aAll = state.assignments.find(function (a) { return a.id === target.getAttribute("data-id"); });
+          if (!aAll) return;
+          if (!aAll.records) aAll.records = {};
+          state.students.filter(function (s) { return s.classId === aAll.classId; }).forEach(function (s) {
+            var pn = aAll.records[s.id] ? aAll.records[s.id].note : "";
+            aAll.records[s.id] = { status: "done", note: pn };
+          });
+          state.assignmentSubTab = "checked";
+          saveState(); renderApp(); showToast("Tüm sınıf Yaptı işaretlendi.", "success");
+          return;
+        }
+        if (act === "chk-copy-report") {
+          var aRep = state.assignments.find(function (a) { return a.id === target.getAttribute("data-id"); });
+          if (!aRep) return;
+          var cls = state.classes.find(function (c) { return c.id === aRep.classId; });
+          var st = getAssignmentStats(aRep);
+          var stus = state.students.filter(function (s) { return s.classId === aRep.classId; });
+          var lines = [
+            "📚 ÖDEV KONTROL RAPORU",
+            "Sınıf: " + (cls ? cls.name : "-"),
+            "Ödev: " + aRep.title,
+            "✅ Yaptı: " + st.done + " | 🕒 Geç: " + st.late + " | 🟠 Eksik: " + st.partial + " | ❌ Yapmadı: " + st.missed + " | 🟣 Gelmedi: " + st.absent
+          ];
+          STATUS_LIST.forEach(function (cfg) {
+            var grp = stus.filter(function (s) { return aRep.records && aRep.records[s.id] && aRep.records[s.id].status === cfg.key; });
+            if (grp.length > 0) {
+              lines.push("\n" + cfg.label.toUpperCase() + " (" + grp.length + "):");
+              grp.forEach(function (s) {
+                var nTxt = (aRep.records[s.id] && aRep.records[s.id].note) ? " (" + aRep.records[s.id].note + ")" : "";
+                lines.push("• " + (s.number ? "[" + s.number + "] " : "") + s.name + nTxt);
+              });
+            }
+          });
+          if (state.settings.teacherSignature) lines.push("\n— " + state.settings.teacherSignature);
+          copyToClipboard(lines.join("\n"), "WhatsApp raporu kopyalandı!");
+          return;
+        }
+
+        /* Sınıf & Öğrenci Aksiyonları */
+        if (act === "cls-new") { openClassModal(""); return; }
+        if (act === "cls-edit") { openClassModal(target.getAttribute("data-id")); return; }
+        if (act === "cls-select") { state.selectedClassId = target.getAttribute("data-id"); state.studentSearch = ""; renderApp(); return; }
+        if (act === "cls-save") {
+          var cEditId = target.getAttribute("data-id");
+          var cName = document.getElementById("m-cls-name").value.trim();
+          if (!cName) { showToast("Sınıf adını yazın.", "error"); return; }
+          var cNote = document.getElementById("m-cls-note").value.trim();
+          if (cEditId) {
+            var clsObj = state.classes.find(function (c) { return c.id === cEditId; });
+            if (clsObj) { clsObj.name = cName; clsObj.subjectNote = cNote; clsObj.color = state.modalColorSelection; }
+            state.scheduleItems.forEach(function (sc) { if (sc.classId === cEditId) sc.title = cName; });
+          } else {
+            var nId = uid("cls");
+            state.classes.push({ id: nId, name: cName, subjectNote: cNote, color: state.modalColorSelection });
+            state.selectedClassId = nId;
+          }
+          saveState(); closeModal(); renderApp(); triggerHaptic(15); showToast("✓ Sınıf kaydedildi", "success");
+          return;
+        }
+        if (act === "cls-del") {
+          var delCid = target.getAttribute("data-id");
+          state.classes = state.classes.filter(function (c) { return c.id !== delCid; });
+          state.students = state.students.filter(function (s) { return s.classId !== delCid; });
+          state.assignments = state.assignments.filter(function (a) { return a.classId !== delCid; });
+          saveState(); renderApp(); showToast("Sınıf silindi.");
+          return;
+        }
+        if (act === "stu-add-bulk") { openAddStudentsModal(target.getAttribute("data-id")); return; }
+        if (act === "stu-save-bulk") {
+          var bCid = target.getAttribute("data-id");
+          var lines = document.getElementById("m-stu-bulk").value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+          if (!lines.length) { showToast("En az bir öğrenci adı yazın.", "error"); return; }
+          lines.forEach(function (line) {
+            var m = line.match(/^(\d+)[\s\-.)]+(.+)$/);
+            state.students.push({ id: uid("stu"), classId: bCid, number: m ? m[1] : "", name: m ? m[2].trim() : line, note: "" });
+          });
+          saveState(); closeModal(); renderApp(); triggerHaptic(15); showToast(lines.length + " öğrenci eklendi.", "success");
+          return;
+        }
+        if (act === "stu-edit") { openEditStudentModal(target.getAttribute("data-id")); return; }
+        if (act === "stu-save-edit") {
+          var stu = state.students.find(function (s) { return s.id === target.getAttribute("data-id"); });
+          var sName = document.getElementById("m-estu-name").value.trim();
+          if (!stu || !sName) { showToast("Öğrenci adını yazın.", "error"); return; }
+          stu.name = sName;
+          stu.number = document.getElementById("m-estu-num").value.trim();
+          stu.classId = document.getElementById("m-estu-cls").value;
+          stu.note = document.getElementById("m-estu-note").value.trim();
+          state.selectedClassId = stu.classId;
+          saveState(); closeModal(); renderApp(); showToast("✓ Öğrenci güncellendi", "success");
+          return;
+        }
+        if (act === "stu-del") {
+          var delSid = target.getAttribute("data-id");
+          state.students = state.students.filter(function (s) { return s.id !== delSid; });
+          saveState(); renderApp(); showToast("Öğrenci silindi.");
+          return;
+        }
+
+        /* Kazanım Aksiyonları */
+        if (act === "curr-grade") { state.selectedGrade = target.getAttribute("data-val"); renderApp(); return; }
+        if (act === "curr-view") { state.curriculumViewMode = target.getAttribute("data-val"); renderApp(); return; }
+        if (act === "curr-week") { state.selectedWeek = Math.min(36, Math.max(1, Number(target.getAttribute("data-val")))); renderApp(); return; }
+        if (act === "curr-goto-now") {
+          state.selectedWeek = getSmartSchoolWeek(state.settings.schoolStartDate);
+          state.curriculumViewMode = "weekly";
+          renderApp();
+          showToast(state.selectedWeek + ". haftaya gidildi.");
+          return;
+        }
+        if (act === "curr-toggle-done") {
+          triggerHaptic(12);
+          var k = target.getAttribute("data-grade") + "_" + target.getAttribute("data-week");
+          if (!state.curriculumProgress[k]) state.curriculumProgress[k] = {};
+          state.curriculumProgress[k].completed = !state.curriculumProgress[k].completed;
+          saveState(); renderApp();
+          return;
+        }
+        if (act === "curr-copy") {
+          var g = target.getAttribute("data-grade"), w = Number(target.getAttribute("data-week"));
+          var e = getWeekEntry(g, w);
+          copyToClipboard(g + ". Sınıf Matematik • " + w + ". Hafta (" + e.range + ")\nÜnite: " + e.unit + "\n" + e.outcomes.join("\n"), "Deftere kopyalandı!");
+          return;
+        }
+        if (act === "curr-assign") {
+          var ag = target.getAttribute("data-grade"), aw = Number(target.getAttribute("data-week"));
+          var ae = getWeekEntry(ag, aw);
+          var mc = state.classes.find(function (c) { return c.name.trim().startsWith(ag); });
+          if (mc) state.selectedClassId = mc.id;
+          openAssignmentModal("", "Matematik", ae.unit + " (" + aw + ". Hafta Ödevi)", ae.outcomes.join(" "));
+          return;
+        }
+        if (act === "curr-edit") { openEditCurriculumModal(target.getAttribute("data-grade"), Number(target.getAttribute("data-week"))); return; }
+        if (act === "curr-save-edit") {
+          var eg = target.getAttribute("data-grade"), ew = Number(target.getAttribute("data-week"));
+          var unit = document.getElementById("m-curr-unit").value.trim();
+          var outs = document.getElementById("m-curr-outs").value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+          if (!unit || !outs.length) return;
+          var ek = eg + "_" + ew;
+          if (!state.curriculumProgress[ek]) state.curriculumProgress[ek] = {};
+          state.curriculumProgress[ek].customUnit = unit;
+          state.curriculumProgress[ek].customOutcomes = outs;
+          saveState(); closeModal(); renderApp(); showToast("✓ Kazanım güncellendi", "success");
+          return;
+        }
+
+        /* Rapor, Ayarlar & JSON */
+        if (act === "rep-copy") {
+          var rAsgs = state.reportClassFilter === "all" ? state.assignments : state.assignments.filter(function (a) { return a.classId === state.reportClassFilter; });
+          var rTot = { done: 0, late: 0, partial: 0, missed: 0, absent: 0 };
+          rAsgs.forEach(function (a) { var s = getAssignmentStats(a); rTot.done += s.done; rTot.late += s.late; rTot.partial += s.partial; rTot.missed += s.missed; rTot.absent += s.absent; });
+          copyToClipboard("📊 GENEL ÖDEV RAPORU\n✅ Yaptı: " + rTot.done + "\n🕒 Geç: " + rTot.late + "\n🟠 Eksik: " + rTot.partial + "\n❌ Yapmadı: " + rTot.missed + "\n🟣 Gelmedi: " + rTot.absent, "Özet rapor kopyalandı!");
+          return;
+        }
+        if (act === "export-csv") {
+          var rows = [["Sınıf", "No", "Öğrenci", "Ödev", "Teslim", "Durum", "Not"]];
+          var map = { done: "Yaptı", late: "Geç Yaptı", partial: "Eksik", missed: "Yapmadı", absent: "Gelmedi" };
+          state.assignments.forEach(function (a) {
+            var cls = state.classes.find(function (c) { return c.id === a.classId; });
+            state.students.filter(function (s) { return s.classId === a.classId; }).forEach(function (s) {
+              var r = a.records ? a.records[s.id] : null;
+              rows.push([cls ? cls.name : "", s.number || "", s.name, a.title, a.dueDate, (r && r.status && map[r.status]) ? map[r.status] : "Bekliyor", (r && r.note) || ""]);
+            });
+          });
+          var csv = "\uFEFF" + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(";"); }).join("\n");
+          var aCsv = document.createElement("a");
+          aCsv.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+          aCsv.download = "Ogretmen_Asistani_Rapor.csv";
+          document.body.appendChild(aCsv); aCsv.click(); document.body.removeChild(aCsv);
+          showToast("CSV raporu indirildi.", "success");
+          return;
+        }
+        if (act === "export-json") {
+          var payload = JSON.stringify({
+            app: "Öğretmen Asistanı",
+            version: 6,
+            exportedAt: new Date().toISOString(),
+            data: { classes: state.classes, students: state.students, assignments: state.assignments, curriculumProgress: state.curriculumProgress, scheduleItems: state.scheduleItems, settings: state.settings }
+          }, null, 2);
+          var aJson = document.createElement("a");
+          aJson.href = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+          aJson.download = "Ogretmen_Asistani_Yedek_" + getDateOffsetStr(0) + ".json";
+          document.body.appendChild(aJson); aJson.click(); document.body.removeChild(aJson);
+          showToast("JSON yedeği indirildi.", "success");
+          return;
+        }
+        if (act === "open-import") { openImportModal(); return; }
+        if (act === "imp-text") {
+          var txtEl = document.getElementById("m-imp-text");
+          var modeEl = document.getElementById("m-imp-mode");
+          processImportedJSON(txtEl ? txtEl.value : "", modeEl ? modeEl.value : "merge");
+          return;
+        }
+        if (act === "set-font") {
+          state.settings.fontScale = Math.min(115, Math.max(80, Number(target.getAttribute("data-val")) || 90));
+          applyVisualSettings(); saveState(); renderApp();
+          return;
+        }
+        if (act === "dl-icon") {
+          var u = state.appIconDataUrl || generateAppIconPNG();
+          if (!u) return;
+          var aIc = document.createElement("a");
+          aIc.href = u; aIc.download = "Ogretmen_Asistani_Icon.png";
+          document.body.appendChild(aIc); aIc.click(); document.body.removeChild(aIc);
+          showToast("Uygulama ikonu indirildi.", "success");
+          return;
+        }
+        if (act === "confirm-clear") { confirmClearAllData(); return; }
+        if (act === "clear-all-now") { initEmptyData(); closeModal(); renderApp(); showToast("Tüm veriler temizlendi.", "success"); return; }
+      });
+
+      document.addEventListener("change", function (ev) {
+        var el = ev.target;
+        var act = el.getAttribute("data-change-action");
+        if (!act) return;
+
+        if (act === "sch-type-change") {
+          var isSchool = el.value === "school";
+          var cw = document.getElementById("m-sch-class-wrap");
+          var pw = document.getElementById("m-sch-private-wrap");
+          if (cw) cw.classList.toggle("hidden", !isSchool);
+          if (pw) pw.classList.toggle("hidden", isSchool);
+          return;
+        }
+        if (act === "sch-period-select") {
+          var pVal = el.value;
+          document.querySelectorAll(".class-pick-chip[data-action='sch-pick-period']").forEach(function (b) {
+            b.classList.toggle("selected", b.getAttribute("data-val") === pVal);
+          });
+          return;
+        }
+        if (act === "sch-cls-select") {
+          var cid = el.value;
+          document.querySelectorAll(".class-pick-chip[data-action='sch-pick-cls']").forEach(function (b) {
+            var active = b.getAttribute("data-id") === cid;
+            b.classList.toggle("selected", active);
+            var dot = b.querySelector("span");
+            var cls = state.classes.find(function (x) { return x.id === b.getAttribute("data-id"); });
+            if (dot && cls) dot.style.background = active ? "#FFFFFF" : getClassColor(cls.color).hex;
+          });
+          return;
+        }
+        if (act === "rep-filter") { state.reportClassFilter = el.value; renderApp(); return; }
+        if (act === "set-bool") { state.settings[el.getAttribute("data-key")] = Boolean(el.checked); applyVisualSettings(); saveState(); renderApp(); return; }
+        if (act === "set-val") {
+          var k = el.getAttribute("data-key");
+          state.settings[k] = el.value;
+          if (k === "schoolStartDate") state.selectedWeek = getSmartSchoolWeek(el.value);
+          saveState();
+          return;
+        }
+        if (act === "set-num") { state.settings[el.getAttribute("data-key")] = Number(el.value); saveState(); return; }
+        if (act === "imp-file") {
+          var f = el.files && el.files[0];
+          if (!f) return;
+          var modeEl = document.getElementById("m-imp-mode");
+          var mode = modeEl ? modeEl.value : "merge";
+          var reader = new FileReader();
+          reader.onload = function (e) { processImportedJSON(e.target.result, mode); };
+          reader.onerror = function () { showToast("Dosya okunurken hata oluştu.", "error"); };
+          reader.readAsText(f, "UTF-8");
+        }
+      });
+
+      document.addEventListener("input", function (ev) {
+        var el = ev.target;
+        var act = el.getAttribute("data-input-action");
+        if (!act) return;
+
+        if (act === "chk-note") {
+          var asg = state.assignments.find(function (a) { return a.id === el.getAttribute("data-asg"); });
+          var sid = el.getAttribute("data-stu");
+          if (asg) {
+            if (!asg.records) asg.records = {};
+            if (!asg.records[sid]) asg.records[sid] = { status: null, note: "" };
+            asg.records[sid].note = el.value;
+            saveState();
+          }
+          return;
+        }
+        if (act === "chk-search") {
+          state.checkSearch = el.value;
+          renderApp();
+          var i1 = document.getElementById("check-search");
+          if (i1) { i1.focus(); i1.setSelectionRange(el.value.length, el.value.length); }
+          return;
+        }
+        if (act === "stu-search") {
+          state.studentSearch = el.value;
+          renderApp();
+          var i2 = document.getElementById("stu-search");
+          if (i2) { i2.focus(); i2.setSelectionRange(el.value.length, el.value.length); }
+          return;
+        }
+        if (act === "curr-search") {
+          state.curriculumSearch = el.value;
+          renderApp();
+          var i3 = document.getElementById("curr-search");
+          if (i3) { i3.focus(); i3.setSelectionRange(el.value.length, el.value.length); }
+          return;
+        }
+        if (act === "curr-note") {
+          var ck = el.getAttribute("data-grade") + "_" + el.getAttribute("data-week");
+          if (!state.curriculumProgress[ck]) state.curriculumProgress[ck] = {};
+          state.curriculumProgress[ck].note = el.value;
+          saveState();
+          return;
+        }
+        if (act === "set-font-range") {
+          state.settings.fontScale = Math.min(115, Math.max(80, Number(el.value) || 90));
+          applyVisualSettings();
+          saveState();
+          renderApp();
+          return;
+        }
+        if (act === "set-val") {
+          state.settings[el.getAttribute("data-key")] = el.value;
+          saveState();
+        }
+      });
+
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") closeModal();
+      });
+
+      /* 14. BAŞLATMA */
+      function initApp() {
+        closeModal();
+        loadState();
+        generateAppIconPNG();
+        renderApp();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
